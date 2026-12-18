@@ -199,7 +199,7 @@ td.n{font-weight:800;font-size:17px}
 
 <section id="lich-su" hidden>
 <h2 id="hTitle">Lịch sử dự đoán</h2>
-<p class="note">Mỗi ngày app tự lưu dự đoán cho kỳ quay sắp tới. Khi có kết quả, số đã về được tô đỏ để Ông Chủ đối chiếu.</p>
+<p class="note">Mỗi ngày app tự lưu dự đoán cho kỳ quay sắp tới. Ngày nào app không được mở, app tự dựng lại dự đoán từ dữ liệu có trước ngày đó (ghi “dựng lại”). Khi có kết quả, số đã về được tô đỏ để Ông Chủ đối chiếu.</p>
 <div class="check" id="hSum" style="margin:0 0 18px"></div>
 <div class="days" id="hList" style="margin-top:0"></div>
 </section>
@@ -422,8 +422,24 @@ function saveSnap(d){
   const ks=Object.keys(o).sort();while(ks.length>180)delete o[ks.shift()];
   ls.set('xsmb_snaps',JSON.stringify(o));
 }
+/* Dựng lại dự đoán cho các ngày app không được mở, dùng đúng dữ liệu và trọng số có trước ngày đó */
+const REC_FROM='20261203';
+function deAt(i,w){const c=new Float64Array(100),cw=new Float64Array(100);let n=0,nw=0;
+  for(let k=i-1;k>=0&&n<365;k--){n++;c[D[k].lo[0]]++}
+  for(let k=i-1;k>=0&&nw<104;k--)if(D[k].wd===w){nw++;cw[D[k].lo[0]]++}
+  return c.map((v,x)=>.6*(v+.5)/(n+50)+.4*(cw[x]+.5)/(nw+50))}
+function recon(o){
+  const lg=learn().log,by={};lg.forEach(r=>by[D[r.i].d]=r);
+  for(let i=0;i<N;i++){const d=D[i].d;
+    if(d<REC_FROM||o[d]||SEED[d])continue;
+    const r=by[d];if(!r)continue;
+    const W=Math.min(st.W,i),t8=r.r20.slice(0,8),pr=[];
+    for(let a=0;a<8;a++)for(let b=a+1;b<8;b++){const u=Math.min(t8[a],t8[b]),v=Math.max(t8[a],t8[b]);let c=0;for(let k=i-W;k<i;k++)if(AP[k*100+u]&&AP[k*100+v])c++;pr.push([u,v,(c+1)/(8-(a+b)/20)])}
+    pr.sort((p,q)=>q[2]-p[2]);
+    o[d]={dan:r.top.slice(),lo:r.r20.slice(0,5),d4:r.r20.slice(0,4),de:rank(deAt(i,D[i].wd)).slice(0,3),xi:pr.slice(0,3).map(p=>[p[0],p[1]]),rec:1}}
+}
 function renderHist(){
-  const o=snaps(),ks=Object.keys(o).filter(k=>/^\d{8}$/.test(k)).sort().reverse(),idx={};D.forEach((r,i)=>idx[r.d]=i);
+  const o=snaps();try{recon(o)}catch(e){console.error(e)}const ks=Object.keys(o).filter(k=>/^\d{8}$/.test(k)).sort().reverse(),idx={};D.forEach((r,i)=>idx[r.d]=i);
   let nd=0,sh=0,se=0,deh=0;
   const chip=(x,set,cls)=>`<span class="num${cls||''}"${set&&set.has(x)?' style="background:var(--red);color:#fff;border-color:var(--red)"':''}>${pad(x)}</span>`;
   const cards=ks.map(k=>{const s=o[k],i=idx[k],has=i!==undefined,set=has?new Set(D[i].lo):null,num=a=>Array.isArray(a)?a.filter(x=>Number.isInteger(x)&&x>=0&&x<100):[];
@@ -432,7 +448,7 @@ function renderHist(){
     if(has){const h=dan.filter(x=>set.has(x)).length,e=set.size/10,dh=de.includes(D[i].lo[0]);nd++;sh+=h;se+=e;if(dh)deh++;
       head=`<b>${h}/10</b> <span class="lbl">(chọn bừa ~${e.toFixed(1)})</span>${dh?' · <b style="color:var(--red)">trúng đề '+pad(D[i].lo[0])+'</b>':' · đề về '+pad(D[i].lo[0])}`}
     const xi=Array.isArray(s.xi)?s.xi.filter(p=>Array.isArray(p)&&p.length===2).map(p=>num(p)).filter(p=>p.length===2):[];
-    return`<div class="panel day"><h3>${fmt(k)}<span>${WD[toDate(k).getUTCDay()]}</span></h3><div style="margin-bottom:8px">${head}</div>
+    return`<div class="panel day"><h3>${fmt(k)}<span>${WD[toDate(k).getUTCDay()]}${s.rec?' · dựng lại':''}</span></h3><div style="margin-bottom:8px">${head}</div>
     <div class="lbl">Dàn 10</div><div class="nums">${dan.map(x=>chip(x,set)).join('')}</div>
     <div class="lbl">Dàn 4${has?(d4.some(x=>set.has(x))?' · có số về':' · trượt'):''}</div><div class="nums">${d4.map(x=>chip(x,set)).join('')}</div>
     <div class="lbl">Đề tham khảo</div><div class="nums">${de.map(x=>`<span class="num de"${has&&D[i].lo[0]===x?' style="background:var(--red);color:#fff"':''}>${pad(x)}</span>`).join('')}</div>
