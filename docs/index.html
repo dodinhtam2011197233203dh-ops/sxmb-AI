@@ -106,7 +106,7 @@ td.n{font-weight:800;font-size:17px}
 </style>
 
 <header class="band"><div class="wrap">
-<h1>Promax</h1>
+<h1>Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 2.0</small></h1>
 <p class="sub" id="sub">Đang tải dữ liệu kết quả xổ số miền Bắc…</p>
 <form id="linkForm" autocomplete="off">
 <input id="url" type="url" inputmode="url" placeholder="Dán link trang kết quả, ví dụ https://ketqua16.net" aria-label="Link trang kết quả xổ số">
@@ -711,7 +711,12 @@ async function load(){
   }
 }
 load();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  let had=!!navigator.serviceWorker.controller,rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),3600e3)}).catch(()=>{}));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update())});
+}
 }
 </script>
 
