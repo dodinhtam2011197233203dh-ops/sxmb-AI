@@ -214,6 +214,9 @@ td.n{font-weight:800;font-size:17px}
 <h3 style="margin-top:22px">Nhật ký 30 kỳ gần nhất</h3>
 <div class="scroll"><table><thead><tr><th>Ngày</th><th>Dàn 10 số đã dự đoán</th><th>Trúng</th><th>Bừa</th></tr></thead><tbody id="logT"></tbody></table></div>
 <p class="note" style="margin-top:12px" id="lHonest"></p>
+<h3 style="margin-top:26px">Phòng thí nghiệm tự học 2.0</h3>
+<p class="note">Bộ học mới chạy thử 12 cách chọn số trên 1.500 ngày gần nhất theo kiểu “đi dần về phía trước”: mỗi ngày chỉ được dùng dữ liệu của những ngày trước đó. Cách nào có bằng chứng vững thì được thêm trọng số, cách nào chỉ ngang chọn bừa thì bị loại khỏi hỗn hợp. Máy tính lại mỗi khi có kỳ mới.</p>
+<div id="labOut"><p class="note">Đang chạy thử…</p></div>
 <h3 style="margin-top:22px">Kết quả nghiên cứu: 21 cách chọn số, kiểm chứng trên 1.500 kỳ (12/2022 đến 12/2026)</h3>
 <p class="note">Mỗi cách chỉ dùng dữ liệu trước ngày quay để chọn 10 số. Chọn bừa trung bình trúng 2,38/10. “Độ tin” từ +2 trở lên mới đáng chú ý. Cách nào vượt mức này còn được thử lại trên 4 giai đoạn 2006 đến 2022.</p>
 <div class="scroll"><table><thead><tr><th>Cách chọn</th><th>Trúng / 10</th><th>Độ tin</th><th>Kiểm lại 2006–2022</th></tr></thead><tbody>
@@ -523,6 +526,94 @@ function renderLearn(){
   $('#logT').innerHTML=log.slice(-30).reverse().map(r=>{const set=new Set(D[r.i].lo);return`<tr><td style="white-space:nowrap">${fmt(D[r.i].d)}</td><td>${r.top.map(x=>set.has(x)?`<span class="hit">${pad(x)}</span>`:`<span class="miss">${pad(x)}</span>`).join(' ')}</td><td><b>${r.h}</b></td><td>${r.exp.toFixed(1)}</td></tr>`}).join('');
   let ah=0,ae=0;for(const r of log){ah+=r.h;ae+=r.exp}
   $('#lHonest').textContent=`Nói thật: trên ${log.length} kỳ, app trúng trung bình ${(ah/log.length).toFixed(2)}/10 số mỗi ngày, chọn bừa được ${(ae/log.length).toFixed(2)}/10. Xổ số quay ngẫu nhiên nên việc học chỉ giúp app bám theo cách tính đang “gặp may” gần đây; nó không thể làm dự đoán chính xác hơn thật sự. Số đỏ là số đã về.`;
+  try{renderLab()}catch(e){const b=$("#labOut");if(b)b.textContent="Không chạy được phòng thí nghiệm: "+e.message}
+}
+
+/* ===== Phòng thí nghiệm tự học 2.0 ===== */
+const LABN=['Nóng 30 kỳ','Nóng 90 kỳ','Nóng 365 kỳ','Cùng thứ trong tuần','Nhịp gan','Đầu × đuôi nóng','Chu kỳ 7 ngày','Đà gần nhất (EWMA)','Nối từ kỳ trước','Số đảo của kỳ trước','Đề kỳ trước','Cùng ngày trong tháng'];
+let LABK='',LABR=null,LABBUSY=false;
+function labEngine(){
+  const last=new Int32Array(100).fill(-1),hit=new Float64Array(61),tot=new Float64Array(61),trans=new Float64Array(10000),ew=new Float64Array(100);
+  const dom=D.map(r=>+r.d.slice(6));
+  function experts(i){
+    const E=[],nd=i<N?D[i].d:addDays(D[N-1].d,1),wd=i<N?D[i].wd:toDate(nd).getUTCDay(),dm0=+nd.slice(6);
+    const fr=W=>{const w=Math.min(W,i),o=new Float64Array(100);for(let x=0;x<100;x++)o[x]=(CUM[i*100+x]-CUM[(i-w)*100+x]+30*.24)/(w+30);return o};
+    E.push(fr(30),fr(90),fr(365));
+    {const cw=new Float64Array(100);let n=0;for(let k=i-1;k>=0&&n<52;k--)if(D[k].wd===wd){n++;for(let x=0;x<100;x++)cw[x]+=AP[k*100+x]}E.push(cw.map(v=>(v+30*.24)/(n+30)))}
+    {const o=new Float64Array(100);for(let x=0;x<100;x++){const g=last[x]<0?60:Math.min(60,Math.max(1,i-last[x]));o[x]=(hit[g]+.24*50)/(tot[g]+50)}E.push(o)}
+    {const hd=new Float64Array(10),tl=new Float64Array(10);let n=0;for(let k=Math.max(0,i-60);k<i;k++)for(const x of D[k].lo){hd[x/10|0]++;tl[x%10]++;n++}const m=n/10||1,o=new Float64Array(100);for(let x=0;x<100;x++)o[x]=.24*(hd[x/10|0]/m)*(tl[x%10]/m);E.push(o)}
+    {const o=new Float64Array(100);for(let x=0;x<100;x++)o[x]=i>=7?(AP[(i-7)*100+x]?.28:.22):.24;E.push(o)}
+    E.push(Float64Array.from(ew));
+    {const o=new Float64Array(100);if(i>0){for(let y=0;y<100;y++){let q=0;for(const x of D[i-1].lo)q+=trans[y*100+x];o[y]=q/D[i-1].lo.length}const m=o.reduce((p,q)=>p+q,0)/100||1;for(let y=0;y<100;y++)o[y]=.24*o[y]/m}else o.fill(.24);E.push(o)}
+    {const o=new Float64Array(100);for(let x=0;x<100;x++){const r=(x%10)*10+(x/10|0);o[x]=i>0&&AP[(i-1)*100+r]?.27:.23}E.push(o)}
+    {const o=new Float64Array(100).fill(.24);if(i>0){const de=D[i-1].lo[0];o[de]+=.04;o[(de%10)*10+(de/10|0)]+=.02}E.push(o)}
+    {const o=new Float64Array(100);let n=0;for(let k=i-1;k>=0&&n<60;k--)if(dom[k]===dm0){n++;for(let x=0;x<100;x++)o[x]+=AP[k*100+x]}E.push(o.map(v=>(v+10*.24)/(n+10)))}
+    return E;
+  }
+  function advance(i){
+    for(let x=0;x<100;x++)if(last[x]>=0){const g=Math.min(60,Math.max(1,i-last[x]));tot[g]++;if(AP[i*100+x])hit[g]++}
+    if(i>0)for(const y of D[i].lo)for(const x of D[i-1].lo)trans[y*100+x]++;
+    for(let x=0;x<100;x++){ew[x]=ew[x]*.9+AP[i*100+x]*.1;if(AP[i*100+x])last[x]=i}
+  }
+  return{experts,advance};
+}
+const labZ=E=>E.map(e=>{let m=0;for(const v of e)m+=v;m/=100;let s=0;for(const v of e)s+=(v-m)**2;s=Math.sqrt(s/100)||1;return Array.from(e,v=>(v-m)/s)});
+const labTop=(sc,k)=>[...Array(100).keys()].sort((a,b)=>sc[b]-sc[a]).slice(0,k);
+function labStat(d){const n=d.length;if(n<3)return{m:0,z:0};const m=d.reduce((p,q)=>p+q,0)/n,sd=Math.sqrt(d.reduce((p,q)=>p+(q-m)**2,0)/(n-1))||1;return{m,z:m/(sd/Math.sqrt(n))}}
+function labWeights(dd,TW){
+  const w=LABN.map((_,m)=>{const d=dd.slice(-TW).map(r=>r[m]);return Math.max(0,labStat(d).z)**2});
+  const t=w.reduce((p,q)=>p+q,0);return t>0?w.map(v=>v/t):LABN.map(()=>1/LABN.length);
+}
+function labRun(done){
+  const NE=LABN.length,TW=400,EV=Math.min(1500,N-TW-800),s0=N-EV-TW,eng=labEngine();
+  for(let i=0;i<s0;i++)eng.advance(i);
+  const dd=[],dm=[],de=[],exps=[];let i=s0;
+  function chunk(){
+    const end=Math.min(N,i+120);
+    for(;i<end;i++){
+      const E=eng.experts(i),Z=labZ(E);let a=0;for(let x=0;x<100;x++)a+=AP[i*100+x];
+      const hm=E.map(e=>{let q=0;for(const x of labTop(e,10))q+=AP[i*100+x];return q});
+      if(i-s0>=TW){
+        const w=labWeights(dd,TW),c=new Float64Array(100),q=new Float64Array(100);
+        for(let m=0;m<NE;m++)for(let x=0;x<100;x++){c[x]+=w[m]*Z[m][x];q[x]+=Z[m][x]/NE}
+        let h1=0,h2=0;for(const x of labTop(c,10))h1+=AP[i*100+x];for(const x of labTop(q,10))h2+=AP[i*100+x];
+        dm.push(h1-a/10);de.push(h2-a/10);exps.push(a/10);
+      }
+      dd.push(hm.map(v=>v-a/10));eng.advance(i);
+    }
+    if(i<N){setTimeout(chunk,0);return}
+    done(finish());
+  }
+  function finish(){
+    const ev=dd.slice(TW),P=3,L=Math.floor(ev.length/P);
+    const rows=LABN.map((n,m)=>{const d=ev.map(r=>r[m]),s=labStat(d);
+      const pz=[...Array(P).keys()].map(p=>labStat(d.slice(p*L,(p+1)*L)).z);return{n,m,edge:s.m,z:s.z,pz}});
+    // dàn ngày kế tiếp: state đã tiến tới N-1
+    const E=eng.experts(N),Z=labZ(E),w=labWeights(dd,TW),c=new Float64Array(100);
+    for(let m=0;m<NE;m++)for(let x=0;x<100;x++)c[x]+=w[m]*Z[m][x];
+    const top=labTop(c,10);
+    return{rows,meta:labStat(dm),eq:labStat(de),rnd:exps.reduce((p,q)=>p+q,0)/exps.length,n:ev.length,w,top,P,L};
+  }
+  chunk();
+}
+function renderLab(){
+  const key=N+':'+D[N-1].d,box=$('#labOut');if(!box)return;
+  const show=R=>{
+    const BON=2.64,WK=2.0,{rows,meta,eq,rnd,n,w,top}=R;
+    const vd=z=>z>=BON?'Có bằng chứng':z>=WK?'Gợi ý yếu, có thể do may':z>-WK?'Ngang chọn bừa':'Kém hơn chọn bừa';
+    const sorted=[...rows].sort((a,b)=>b.z-a.z);
+    const tr=sorted.map(r=>`<tr><td>${esc(r.n)}</td><td>${(rnd+r.edge).toFixed(2)}</td><td><b>${r.z>=0?'+':'−'}${Math.abs(r.z).toFixed(1).replace('.',',')}</b></td><td style="white-space:nowrap">${r.pz.map(z=>`<span class="${z>0?'':'miss'}">${z>=0?'+':'−'}${Math.abs(z).toFixed(1).replace('.',',')}</span>`).join(' · ')}</td><td>${(w[r.m]*100).toFixed(0)}%</td><td>${vd(r.z)}</td></tr>`).join('');
+    const sg=rows.filter(r=>r.z>=WK).length;
+    box.innerHTML=`<div class="row" style="gap:28px;margin-bottom:12px"><div><div class="big">${(rnd+meta.m).toFixed(2)}/10</div><div class="lbl">hỗn hợp 2.0 (độ tin ${meta.z>=0?'+':'−'}${Math.abs(meta.z).toFixed(1).replace('.',',')})</div></div><div><div class="big">${(rnd+eq.m).toFixed(2)}/10</div><div class="lbl">trộn đều 12 cách</div></div><div><div class="big">${rnd.toFixed(2)}/10</div><div class="lbl">chọn bừa, trên ${vn(n)} ngày</div></div></div>
+<div class="scroll"><table><thead><tr><th>Cách chọn</th><th>Trúng / 10</th><th>Độ tin</th><th>3 giai đoạn (cũ → mới)</th><th>Trọng số</th><th>Kết luận</th></tr></thead><tbody>${tr}</tbody></table></div>
+<p class="note" style="margin-top:10px">Độ tin là số lần lệch chuẩn so với chọn bừa. Thử 12 cách cùng lúc thì thế nào cũng có vài cách “trông hay” do may, nên ngưỡng có bằng chứng phải là +2,6 (đã bù cho 12 lần thử). Hiện có ${sg} cách chạm +2,0 và ${rows.filter(r=>r.z>=BON).length} cách qua ngưỡng +2,6. Trọng số chỉ dồn cho cách có độ tin dương trong 400 ngày gần nhất, càng vững càng nhiều.</p>
+<h3 style="margin-top:16px">Dàn 10 số của bộ học 2.0 cho ${fmt(addDays(D[N-1].d,1))}</h3>
+<div class="chips" style="margin:8px 0">${top.map(x=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default">${pad(x)}</span>`).join('')}</div>
+<p class="note">Nói thật: hỗn hợp 2.0 chỉ hơn chọn bừa khoảng ${meta.m.toFixed(2).replace('.',',')} số mỗi ngày${meta.z>=BON?'':' và chưa qua ngưỡng kiểm định'}. Nếu lô tính theo mức phổ biến 23 nghìn đồng đổi 80 nghìn đồng mỗi lần về, mỗi số cần về trung bình khoảng 0,29 lần/ngày mới hòa vốn, trong khi chọn bừa đã được khoảng 0,27. Phần chênh nhỏ của bất kỳ cách nào ở trên chưa đủ để bù khoảng cách đó. Bộ học 2.0 giúp app biết rõ cách nào đáng tin hơn, không biến xổ số thành thứ đoán được.</p>`;
+  };
+  if(LABR&&LABK===key){show(LABR);return}
+  if(LABBUSY)return;LABBUSY=true;box.innerHTML='<p class="note">Đang chạy thử 12 cách trên 1.900 ngày, vài giây…</p>';
+  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;show(R)}),20);
 }
 const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult};
 function show(t){
