@@ -614,6 +614,15 @@ function labRun(done,prog){
   chunk();
 }
 function cycOf(x){const ap=[];for(let i=0;i<N;i++)if(AP[i*100+x])ap.push(i);const o=[];for(let k=ap.length-1;k>0;k--)o.push({g:ap[k]-ap[k-1]-1,d:D[ap[k]].d});return{o,cur:ap.length?N-1-ap[ap.length-1]:N,ap}}
+
+function ganStats(){
+  const Y=D[N-1].d.slice(0,4),B=[[0,0],[1,1],[2,2],[3,3],[4,4],[5,6],[7,9],[10,14],[15,99]],all=B.map(()=>({n:0,h:0})),yr=B.map(()=>({n:0,h:0})),pn=Array.from({length:100},()=>({}));
+  const last=new Int32Array(100).fill(-1),kOf=g=>B.findIndex(([a,b])=>g>=a&&g<=b);
+  for(let i=0;i<N;i++){const iy=D[i].d.slice(0,4)===Y;
+    for(let x=0;x<100;x++)if(last[x]>=0){const g=i-last[x]-1,k=kOf(g),h=AP[i*100+x];all[k].n++;all[k].h+=h;if(iy){yr[k].n++;yr[k].h+=h;const o=pn[x];(o[g]=o[g]||{n:0,h:0}).n++;o[g].h+=h}}
+    for(let x=0;x<100;x++)if(AP[i*100+x])last[x]=i}
+  return{B,all,yr,pn,Y};
+}
 function renderYear(){
   const box=$('#y26');if(!box)return;
   const Y=D[N-1].d.slice(0,4);let j0=N-1;while(j0>0&&D[j0-1].d.slice(0,4)===Y)j0--;const nd=N-j0;
@@ -627,9 +636,13 @@ function renderYear(){
    +tb('Về ít nhất năm '+Y,byC.slice(-8).reverse(),{h:['Số kỳ về','Tỷ lệ'],c:r=>[r.c,(r.c/nd*100).toFixed(0)+'%']})+`</div><div class="two" style="margin-top:12px">`
    +tb('Đang gan so với chu kỳ năm nay',due,{h:['Gan hiện tại','Chu kỳ TB','Gan cực đại'],c:r=>[r.cur,r.mean.toFixed(1).replace('.',','),r.mx]})
    +tb('Gan gần chạm mức cực đại năm nay',nearMax,{h:['Gan hiện tại','Gan cực đại','Tỷ lệ'],c:r=>[r.cur,r.mx,(r.cur/r.mx*100).toFixed(0)+'%']})+`</div>
+<h3 style="margin-top:16px">Đối chiếu quá khứ: lô gan bao nhiêu kỳ thì hôm sau về?</h3><div id="ganT"></div>
 <div class="ctrl" style="margin-top:14px"><div><label for="cycIn">Tra chu kỳ một lô (00 đến 99)</label><input id="cycIn" inputmode="numeric" maxlength="2" value="00" style="width:6em"></div></div><div id="cycOut"></div>`;
+  const GS=ganStats(),pf=a=>a.reduce((p,q)=>p+q.h,0)/a.reduce((p,q)=>p+q.n,0),pa=pf(GS.all),py=pf(GS.yr);
+  const zf=(o,p)=>o.n?(o.h-o.n*p)/Math.sqrt(o.n*p*(1-p)):0,f1=z=>(z>=0?'+':'−')+Math.abs(z).toFixed(1).replace('.',',');
+  $('#ganT').innerHTML=`<div class="scroll"><table><thead><tr><th>Đang gan</th><th>Năm ${Y}: số lần gặp</th><th>Hôm sau về</th><th>Độ tin</th><th>Toàn lịch sử: số lần</th><th>Hôm sau về</th><th>Độ tin</th></tr></thead><tbody>${GS.B.map(([a,b],k)=>`<tr><td>${a===b?a:(b>=99?a+'+':a+'–'+b)} kỳ</td><td>${vn(GS.yr[k].n)}</td><td><b>${(GS.yr[k].h/GS.yr[k].n*100).toFixed(1).replace('.',',')}%</b></td><td>${f1(zf(GS.yr[k],py))}</td><td>${vn(GS.all[k].n)}</td><td><b>${(GS.all[k].h/GS.all[k].n*100).toFixed(1).replace('.',',')}%</b></td><td>${f1(zf(GS.all[k],pa))}</td></tr>`).join('')}</tbody></table></div><p class="note">Tỷ lệ chung của mọi lô: ${(py*100).toFixed(1).replace('.',',')}% mỗi ngày trong năm ${Y}, ${(pa*100).toFixed(1).replace('.',',')}% trên toàn lịch sử. Độ tin dưới ±2 nghĩa là chênh lệch nằm trong dao động ngẫu nhiên. Lô gan 1 kỳ hay gan 15 kỳ thì hôm sau đều có khoảng 24% khả năng về như nhau, nên “gan càng lâu càng dễ về” không có trong số liệu.</p>`;
   const draw=()=>{const v=$('#cycIn').value.replace(/\D/g,'');if(v==='')return;const x=Math.min(99,+v),cy=cycOf(x);
-    $('#cycOut').innerHTML=`<p class="note">Lô ${pad(x)}: đang gan ${cy.cur} kỳ. Chu kỳ gần nhất ở dưới.</p><div class="scroll"><table><thead><tr><th>Chu kỳ</th><th>Ngày về</th></tr></thead><tbody>${cy.o.slice(0,20).map(r=>`<tr><td>${r.g} lần quay</td><td>${fmt(r.d)}</td></tr>`).join('')}</tbody></table></div>`};
+    const so=GS.pn[x][cy.cur]||{n:0,h:0},sa=GS.pn.reduce((q,o)=>{const c=o[cy.cur];return c?{n:q.n+c.n,h:q.h+c.h}:q},{n:0,h:0});$('#cycOut').innerHTML=`<p class="note">Lô ${pad(x)}: đang gan ${cy.cur} kỳ. Năm ${Y}, lô này đã gan đúng ${cy.cur} kỳ ${so.n} lần và hôm sau về ${so.h} lần. Với mọi lô trong năm ${Y}: ${sa.n} lần gan đúng ${cy.cur} kỳ, hôm sau về ${sa.h} lần (${sa.n?(sa.h/sa.n*100).toFixed(1).replace('.',','):'0'}%). Chu kỳ gần nhất ở dưới.</p><div class="scroll"><table><thead><tr><th>Chu kỳ</th><th>Ngày về</th></tr></thead><tbody>${cy.o.slice(0,20).map(r=>`<tr><td>${r.g} lần quay</td><td>${fmt(r.d)}</td></tr>`).join('')}</tbody></table></div>`};
   $('#cycIn').oninput=draw;draw();
 }
 function renderLab(){
