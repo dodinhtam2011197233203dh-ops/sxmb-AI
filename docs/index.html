@@ -615,7 +615,8 @@ function labRun(done,prog){
 }
 function cycOf(x){const ap=[];for(let i=0;i<N;i++)if(AP[i*100+x])ap.push(i);const o=[];for(let k=ap.length-1;k>0;k--)o.push({g:ap[k]-ap[k-1]-1,d:D[ap[k]].d});return{o,cur:ap.length?N-1-ap[ap.length-1]:N,ap}}
 
-function ganStats(){
+let GSK='',GSR=null;function ganStats(){const k=N+':'+D[N-1].d;if(GSK===k)return GSR;GSK=k;return GSR=ganStats0()}
+function ganStats0(){
   const Y=D[N-1].d.slice(0,4),B=[[0,0],[1,1],[2,2],[3,3],[4,4],[5,6],[7,9],[10,14],[15,99]],all=B.map(()=>({n:0,h:0})),yr=B.map(()=>({n:0,h:0})),pn=Array.from({length:100},()=>({}));
   const last=new Int32Array(100).fill(-1),kOf=g=>B.findIndex(([a,b])=>g>=a&&g<=b);
   for(let i=0;i<N;i++){const iy=D[i].d.slice(0,4)===Y;
@@ -663,9 +664,10 @@ function renderLab(){
 <div class="chips" style="margin:8px 0">${top.map(x=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default">${pad(x)}</span>`).join('')}</div>
 <p class="note">Nói thật: hỗn hợp này hơn chọn bừa khoảng ${meta.m.toFixed(2).replace('.',',')} số mỗi ngày${meta.z>=BON?'':' và chưa qua ngưỡng kiểm định'}. Nếu lô tính theo mức phổ biến 23 nghìn đồng đổi 80 nghìn đồng mỗi lần về, mỗi số cần về trung bình khoảng 0,29 lần/ngày mới hòa vốn, trong khi chọn bừa đã được khoảng 0,27. Phần chênh nhỏ ở trên chưa đủ bù khoảng cách đó.</p>`;
   };
+  if(!(LABR&&LABK===key)){try{const c=JSON.parse(ls.get('xsmb_lab')||'null');if(c&&c.key===key&&c.v===3){LABR=c.R;LABK=key}}catch(e){}}
   if(LABR&&LABK===key){show(LABR);return}
   if(LABBUSY)return;LABBUSY=true;box.innerHTML='<p class="note" id="labProg">Đang chạy thử '+LABN.length+' cách trên khoảng 4.400 ngày…</p>';
-  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;show(R)},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
+  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:3,R}))}catch(e){}show(R)},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
 }
 const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult};
 function show(t){
