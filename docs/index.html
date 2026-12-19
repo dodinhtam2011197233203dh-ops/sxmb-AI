@@ -134,6 +134,7 @@ td.n{font-weight:800;font-size:17px}
 <button class="tab" role="tab" data-t="cap-so">Cặp số</button>
 <button class="tab" role="tab" data-t="lich-su">Lịch sử</button>
 <button class="tab" role="tab" data-t="tu-hoc">Tự học</button>
+<button class="tab" role="tab" data-t="so">Sổ</button>
 <button class="tab" role="tab" data-t="ket-qua">Kết quả</button>
 </div></nav>
 
@@ -243,6 +244,23 @@ td.n{font-weight:800;font-size:17px}
 </tbody></table></div>
 </section>
 
+<section id="so" hidden>
+<h2>Sổ theo dõi thật của bộ tự học</h2>
+<p class="note">Mỗi tối sau khi cập nhật kết quả, bộ tự học ghi dàn 10 số cho kỳ hôm sau vào kho, kèm giờ ghi. Bên cạnh là 10 số bốc bừa cố định theo ngày để so sánh. Không ai sửa được dòng đã ghi, nên đây là con số trúng trượt thật, không phải chạy thử quá khứ.</p>
+<div id="soApp"><p class="note">Đang tải sổ…</p></div>
+<h2 style="margin-top:28px">Sổ của ngài</h2>
+<p class="note">Nhập số ngài chọn cho một ngày. App tự đối chiếu khi có kết quả và tính lãi lỗ theo giá ngài nhập. Sổ chỉ lưu trên máy này.</p>
+<div class="ctrl">
+<div><label for="soD">Ngày quay</label><input id="soD" type="date"></div>
+<div style="flex:1;min-width:14em"><label for="soN">Các số (cách nhau bởi dấu cách)</label><input id="soN" inputmode="numeric" placeholder="ví dụ 04 14 91" style="width:100%"></div>
+<div><label for="soP">Điểm mỗi số</label><input id="soP" type="number" min="1" value="1" style="width:5em"></div>
+<div><label for="soG">Giá 1 điểm (nghìn)</label><input id="soG" type="number" min="0" step="0.1" value="23" style="width:5em"></div>
+<div><label for="soA">Ăn 1 điểm (nghìn)</label><input id="soA" type="number" min="0" step="0.1" value="80" style="width:5em"></div>
+<div><button class="btn" id="soAdd" type="button">Thêm vào sổ</button></div>
+</div>
+<p class="note" id="soMsg"></p>
+<div id="soMe"></div>
+</section>
 <section id="ket-qua" hidden>
 <h2>Tra cứu kết quả</h2>
 <div class="ctrl"><div><label for="rDate">Ngày</label><input id="rDate" type="date"></div><div class="row"><button class="btn ghost" id="prevD" type="button">‹ Kỳ trước</button><button class="btn ghost" id="nextD" type="button">Kỳ sau ›</button></div></div>
@@ -669,7 +687,44 @@ function renderLab(){
   if(LABBUSY)return;LABBUSY=true;box.innerHTML='<p class="note" id="labProg">Đang chạy thử '+LABN.length+' cách trên khoảng 4.400 ngày…</p>';
   setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:3,R}))}catch(e){}show(R)},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
 }
-const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult};
+
+/* ===== Sổ theo dõi ===== */
+let SOT=null,SOTL=false;
+const loCount=(i,x)=>D[i].lo.reduce((c,v)=>c+(v===x),0);
+const idxOf=d=>{let lo=0,hi=N-1;while(lo<=hi){const m=(lo+hi)>>1;if(D[m].d===d)return m;if(D[m].d<d)lo=m+1;else hi=m-1}return -1};
+const money=v=>(v<0?'−':'')+vn(Math.round(Math.abs(v)))+'k';
+function renderSo(){
+  if(!SOT&&!SOTL){SOTL=true;fetch('so-theo-doi.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{SOT=t.trim().split('\n').slice(1).filter(Boolean).map(l=>{const c=l.split(',');return{d:c[0],ai:c[1].split(' ').map(Number),rd:c[2].split(' ').map(Number),at:c[4]}});renderSo()}).catch(()=>{SOT=[];renderSo()})}
+  const box=$('#soApp');
+  if(SOT){
+    let n=0,ha=0,hr=0,ex=0;
+    const tr=SOT.slice().reverse().map(r=>{const i=idxOf(r.d);
+      if(i<0)return`<tr><td>${fmt(r.d)}</td><td>${r.ai.map(pad).join(' ')}</td><td colspan="3">Chờ kết quả</td></tr>`;
+      const set=new Set(D[i].lo),a=r.ai.filter(x=>set.has(x)).length,b=r.rd.filter(x=>set.has(x)).length;n++;ha+=a;hr+=b;ex+=set.size/10;
+      return`<tr><td style="white-space:nowrap">${fmt(r.d)}</td><td>${r.ai.map(x=>set.has(x)?`<span class="hit">${pad(x)}</span>`:`<span class="miss">${pad(x)}</span>`).join(' ')}</td><td><b>${a}</b></td><td>${b}</td><td>${(set.size/10).toFixed(1)}</td></tr>`}).join('');
+    box.innerHTML=(n?`<div class="row" style="gap:28px;margin-bottom:12px"><div><div class="big">${(ha/n).toFixed(2)}/10</div><div class="lbl">bộ tự học, ${n} ngày thật</div></div><div><div class="big">${(hr/n).toFixed(2)}/10</div><div class="lbl">10 số bốc bừa</div></div><div><div class="big">${(ex/n).toFixed(2)}/10</div><div class="lbl">mức trung bình lý thuyết</div></div></div><p class="note">${n<60?'Mới có '+n+' ngày: còn quá ít để kết luận, cần vài tháng.':'Chênh lệch dưới khoảng 0,1 số/ngày vẫn là dao động ngẫu nhiên.'}</p>`:'<p class="note">Chưa có ngày nào có kết quả để chấm. Dòng đầu tiên sẽ được chấm sau kỳ quay tối nay.</p>')
+      +`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Dàn đã ghi trước giờ quay</th><th>Trúng</th><th>Bừa</th><th>TB</th></tr></thead><tbody>${tr}</tbody></table></div>`;
+  }
+  // sổ cá nhân
+  const get=()=>{try{return JSON.parse(ls.get('xsmb_so')||'[]')}catch(e){return[]}},put=a=>ls.set('xsmb_so',JSON.stringify(a));
+  if(!$('#soD').value)$('#soD').value=iso(addDays(D[N-1].d,1));
+  $('#soAdd').onclick=()=>{
+    const nums=[...new Set(($('#soN').value.match(/\d{1,2}/g)||[]).map(Number))].filter(x=>x>=0&&x<=99);
+    const d=unIso($('#soD').value),p=+$('#soP').value,g=+$('#soG').value,a=+$('#soA').value;
+    if(!/^\d{8}$/.test(d)||!nums.length||!(p>0)){$('#soMsg').textContent='Cần chọn ngày và nhập ít nhất một số từ 00 đến 99.';return}
+    const arr=get();arr.push({id:Date.now(),d,nums,p,g,a});put(arr);$('#soN').value='';$('#soMsg').textContent='Đã thêm '+nums.length+' số cho '+fmt(d)+'.';renderSo()};
+  const arr=get().sort((x,y)=>y.d<x.d?-1:y.d>x.d?1:y.id-x.id);
+  let von=0,ve=0,hit=0,cnt=0,days=0;
+  const rows=arr.map(e=>{const i=idxOf(e.d),cost=e.nums.length*e.p*e.g;
+    if(i<0)return`<tr><td>${fmt(e.d)}</td><td>${e.nums.map(pad).join(' ')}</td><td colspan="3">Chờ kết quả · vào ${money(cost)}</td><td><button class="btn ghost" data-del="${e.id}" type="button" style="min-height:32px;padding:0 8px">Xóa</button></td></tr>`;
+    let occ=0;const cells=e.nums.map(x=>{const c=loCount(i,x);occ+=c;return c?`<span class="hit">${pad(x)}${c>1?'×'+c:''}</span>`:`<span class="miss">${pad(x)}</span>`}).join(' ');
+    const back=occ*e.p*e.a;von+=cost;ve+=back;hit+=e.nums.filter(x=>loCount(i,x)>0).length;cnt+=e.nums.length;days++;
+    return`<tr><td style="white-space:nowrap">${fmt(e.d)}</td><td>${cells}</td><td>${occ}</td><td>${money(cost)}</td><td><b>${money(back-cost)}</b></td><td><button class="btn ghost" data-del="${e.id}" type="button" style="min-height:32px;padding:0 8px">Xóa</button></td></tr>`}).join('');
+  $('#soMe').innerHTML=(days?`<div class="row" style="gap:28px;margin:12px 0"><div><div class="big">${(hit/cnt*100).toFixed(1).replace('.',',')}%</div><div class="lbl">số của ngài có về (bừa khoảng 24%)</div></div><div><div class="big">${money(ve-von)}</div><div class="lbl">lãi lỗ ${days} ngày đã có kết quả</div></div><div><div class="big">${von?(ve/von*100).toFixed(0):0}%</div><div class="lbl">tiền về / tiền vào</div></div></div>`:'')
+    +(arr.length?`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Số đã chọn</th><th>Lần về</th><th>Vào</th><th>Lãi lỗ</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">Sổ đang trống.</p>');
+  $('#soMe').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;put(get().filter(x=>x.id!==+b.dataset.del));renderSo()};
+}
+const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult,'so':renderSo};
 function show(t){
   if(!R[t])t='du-doan';st.tab=t;
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
