@@ -739,7 +739,7 @@ function renderLab(){
 <p class="note">Nói thật: hỗn hợp này hơn chọn bừa khoảng ${meta.m.toFixed(2).replace('.',',')} số mỗi ngày${meta.z>=BON?'':' và chưa qua ngưỡng kiểm định'}. Nếu lô tính theo mức phổ biến 23 nghìn đồng đổi 80 nghìn đồng mỗi lần về, mỗi số cần về trung bình khoảng 0,29 lần/ngày mới hòa vốn, trong khi chọn bừa đã được khoảng 0,27. Phần chênh nhỏ ở trên chưa đủ bù khoảng cách đó.</p>`;
   };
   if(!(LABR&&LABK===key)){try{const c=JSON.parse(ls.get('xsmb_lab')||'null');if(c&&c.key===key&&c.v===5){LABR=c.R;LABK=key}}catch(e){}}
-  if(LABR&&LABK===key){show(LABR);try{renderThSum()}catch(e){}return}
+  if(LABR&&LABK===key){show(LABR);try{renderThSum()}catch(e){}try{renderBL()}catch(e){}return}
   if(LABBUSY)return;LABBUSY=true;box.innerHTML='<p class="note" id="labProg">Đang chạy thử '+LABN.length+' cách trên khoảng 4.400 ngày…</p>';
   setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:5,R}))}catch(e){}show(R);try{renderThSum()}catch(e){}try{renderBL()}catch(e){}},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
 }
