@@ -107,7 +107,7 @@ td.n{font-weight:800;font-size:17px}
 </style>
 
 <header class="band"><div class="wrap">
-<h1>Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 3.0</small></h1>
+<h1>Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 4.0</small></h1>
 <p class="sub" id="sub">Đang tải dữ liệu kết quả xổ số miền Bắc…</p>
 <form id="linkForm" autocomplete="off">
 <input id="url" type="url" inputmode="url" placeholder="Dán link trang kết quả, ví dụ https://ketqua16.net" aria-label="Link trang kết quả xổ số">
@@ -136,7 +136,6 @@ td.n{font-weight:800;font-size:17px}
 <button class="tab" role="tab" data-t="lich-su">Lịch sử</button>
 <button class="tab" role="tab" data-t="tu-hoc">Tự học</button>
 <button class="tab" role="tab" data-t="so">Sổ</button>
-<button class="tab" role="tab" data-t="tra-cuu">Tra cứu</button>
 <button class="tab" role="tab" data-t="ket-qua">Kết quả</button>
 </div></nav>
 
@@ -225,11 +224,25 @@ td.n{font-weight:800;font-size:17px}
 <details class="dt"><summary>Thống kê năm nay và chu kỳ gan</summary><div class="dtb">
 <div id="y26"></div>
 </div></details>
+<details class="dt"><summary>Tra cứu: đặc biệt, đài, đề sau đề, năm xưa, cặp lô</summary><div class="dtb">
+<div class="ctrl"><div><label for="tcD">Ngày cần xem</label><input id="tcD" type="date"></div></div>
+<details class="dt"><summary>1. Đặc biệt: ngày này năm trước, tuần, tháng, quý</summary><div class="dtb">
+<div id="tc1"></div></div></details>
+<details class="dt"><summary>2. Theo đài và thứ trong tuần</summary><div class="dtb">
+<div id="tc2"></div></div></details>
+<details class="dt"><summary>3. Đề sau đề: những ngày cùng đuôi đặc biệt</summary><div class="dtb">
+<div class="ctrl"><div><label for="tcT">Đuôi đặc biệt (2 số)</label><input id="tcT" inputmode="numeric" maxlength="2" style="width:6em"></div></div><div id="tc3"></div></div></details>
+<details class="dt"><summary>4. Lô tô ngày này và ngày mai những năm xưa</summary><div class="dtb">
+<div id="tc4"></div></div></details>
+<details class="dt"><summary>5. Cặp lô và đặc biệt theo thứ, theo đài</summary><div class="dtb">
+<div class="ctrl"><div><label for="tcW">Thứ / đài</label><select id="tcW"></select></div><div><label for="tcR">Phạm vi</label><select id="tcR"><option value="52">52 tuần</option><option value="156">3 năm</option><option value="0">Toàn bộ</option></select></div></div><div id="tc5"></div></div></details>
+<p class="note" style="margin-top:12px">Mọi bảng ở đây là dữ liệu quá khứ để tra cứu. Bên cạnh mỗi bảng có mức “nếu hoàn toàn ngẫu nhiên” để ngài so: số liệu cao hơn mức đó một chút vẫn thường chỉ do may.</p>
+</div></details>
 <details class="dt"><summary>Kiểm tra độ ngẫu nhiên của kết quả quay</summary><div class="dtb">
 <div id="rndT"><p class="note">Đang kiểm tra…</p></div>
 </div></details>
-<details class="dt"><summary>Phòng thí nghiệm: 17 cách chọn số</summary><div class="dtb">
-<p class="note">Bộ học chạy thử 17 cách chọn số, gồm 5 cách mới dựa trên chu kỳ và thống kê trong năm. Chạy theo kiểu “đi dần về phía trước” trên khoảng 4.000 ngày, chia 4 giai đoạn: mỗi ngày chỉ được dùng dữ liệu của những ngày trước đó. Cách nào chỉ hay ở một giai đoạn thì không được tin. Máy tính lại mỗi khi có kỳ mới.</p>
+<details class="dt"><summary>Phòng thí nghiệm: 24 cách chọn số</summary><div class="dtb">
+<p class="note">Bộ học chạy thử 24 cách chọn số, gồm cả các cách theo ngày này năm xưa, tháng, quý, tuần, đài, đề sau đề và cặp lô theo đài. Chạy theo kiểu “đi dần về phía trước” trên khoảng 4.000 ngày, chia 4 giai đoạn: mỗi ngày chỉ được dùng dữ liệu của những ngày trước đó. Cách nào chỉ hay ở một giai đoạn thì không được tin. Máy tính lại mỗi khi có kỳ mới.</p>
 <div id="labOut"><p class="note">Đang chạy thử…</p></div>
 </div></details>
 <details class="dt"><summary>Kết quả nghiên cứu: 21 cách chọn số (2022–2026)</summary><div class="dtb">
@@ -273,22 +286,6 @@ td.n{font-weight:800;font-size:17px}
 </div>
 <p class="note" id="soMsg"></p>
 <div id="soMe"></div>
-</section>
-<section id="tra-cuu" hidden>
-<h2>Tra cứu đặc biệt và lô</h2>
-<div class="ctrl"><div><label for="tcD">Ngày cần xem</label><input id="tcD" type="date"></div></div>
-<p class="lbl" style="margin:10px 0 6px">Bấm vào từng mục để xem chi tiết</p>
-<details class="dt"><summary>1. Đặc biệt: ngày này năm trước, tuần, tháng, quý</summary><div class="dtb">
-<div id="tc1"></div></div></details>
-<details class="dt"><summary>2. Theo đài và thứ trong tuần</summary><div class="dtb">
-<div id="tc2"></div></div></details>
-<details class="dt"><summary>3. Đề sau đề: những ngày cùng đuôi đặc biệt</summary><div class="dtb">
-<div class="ctrl"><div><label for="tcT">Đuôi đặc biệt (2 số)</label><input id="tcT" inputmode="numeric" maxlength="2" style="width:6em"></div></div><div id="tc3"></div></div></details>
-<details class="dt"><summary>4. Lô tô ngày này và ngày mai những năm xưa</summary><div class="dtb">
-<div id="tc4"></div></div></details>
-<details class="dt"><summary>5. Cặp lô và đặc biệt theo thứ, theo đài</summary><div class="dtb">
-<div class="ctrl"><div><label for="tcW">Thứ / đài</label><select id="tcW"></select></div><div><label for="tcR">Phạm vi</label><select id="tcR"><option value="52">52 tuần</option><option value="156">3 năm</option><option value="0">Toàn bộ</option></select></div></div><div id="tc5"></div></div></details>
-<p class="note" style="margin-top:12px">Mọi bảng ở đây là dữ liệu quá khứ để tra cứu. Bên cạnh mỗi bảng có mức “nếu hoàn toàn ngẫu nhiên” để ngài so: số liệu cao hơn mức đó một chút vẫn thường chỉ do may.</p>
 </section>
 <section id="ket-qua" hidden>
 <h2>Tra cứu kết quả</h2>
@@ -576,16 +573,19 @@ function renderLearn(){
   let ah=0,ae=0;for(const r of log){ah+=r.h;ae+=r.exp}
   $('#lHonest').textContent=`Nói thật: trên ${log.length} kỳ, app trúng trung bình ${(ah/log.length).toFixed(2)}/10 số mỗi ngày, chọn bừa được ${(ae/log.length).toFixed(2)}/10. Xổ số quay ngẫu nhiên nên việc học chỉ giúp app bám theo cách tính đang “gặp may” gần đây; nó không thể làm dự đoán chính xác hơn thật sự. Số đỏ là số đã về.`;
   try{renderThSum()}catch(e){}
+  try{renderTra()}catch(e){}
   try{renderLab()}catch(e){const b=$("#labOut");if(b)b.textContent="Không chạy được phòng thí nghiệm: "+e.message}
 }
 
 /* ===== Phòng thí nghiệm tự học 3.0 ===== */
-const LABN=['Nóng 30 kỳ','Nóng 90 kỳ','Nóng 365 kỳ','Cùng thứ trong tuần','Nhịp gan','Đầu × đuôi nóng','Chu kỳ 7 ngày','Đà gần nhất (EWMA)','Nối từ kỳ trước','Số đảo của kỳ trước','Đề kỳ trước','Cùng ngày trong tháng','Đến kỳ theo chu kỳ riêng','Gan so với cực đại 365 ngày','Nóng từ đầu năm','Cùng thứ từ đầu năm','Chu kỳ TB 10 lần gần nhất'];
+const LABN=['Nóng 30 kỳ','Nóng 90 kỳ','Nóng 365 kỳ','Cùng thứ trong tuần','Nhịp gan','Đầu × đuôi nóng','Chu kỳ 7 ngày','Đà gần nhất (EWMA)','Nối từ kỳ trước','Số đảo của kỳ trước','Đề kỳ trước','Cùng ngày trong tháng','Đến kỳ theo chu kỳ riêng','Gan so với cực đại 365 ngày','Nóng từ đầu năm','Cùng thứ từ đầu năm','Chu kỳ TB 10 lần gần nhất','Lô ngày này năm xưa (±1 ngày)','Cùng tháng các năm trước','Nóng trong quý này','Nóng trong tuần này','Cùng đài, toàn bộ lịch sử','Đề sau đề (lô hôm sau)','Cặp lô theo đài (52 tuần)'];
 let LABK='',LABR=null,LABBUSY=false;
 const yrOf=D=>D.map(r=>r.d.slice(0,4));
 function labEngine(){
   const last=new Int32Array(100).fill(-1),hit=new Float64Array(61),tot=new Float64Array(61),trans=new Float64Array(10000),ew=new Float64Array(100);
   const gaps=Array.from({length:100},()=>[]),dom=D.map(r=>+r.d.slice(6)),yr=yrOf(D),ys=new Int32Array(N);
+  const md=D.map(r=>r.d.slice(4)),mo=D.map(r=>+r.d.slice(4,6)),mdC={},moC=Array.from({length:13},()=>new Float64Array(100)),moN=new Float64Array(13),ymC={},wdC=Array.from({length:7},()=>new Float64Array(100)),wdN=new Float64Array(7),deC=Array.from({length:100},()=>new Float64Array(100)),deN=new Float64Array(100),qC={};
+  const mdK=d=>d.slice(4),qK=d=>d.slice(0,4)+'q'+Math.floor((+d.slice(4,6)-1)/3);
   for(let i=0;i<N;i++)ys[i]=(i>0&&yr[i-1]===yr[i])?ys[i-1]:i;
   function experts(i){
     const E=[],nd=i<N?D[i].d:addDays(D[N-1].d,1),wd=i<N?D[i].wd:toDate(nd).getUTCDay(),dm0=+nd.slice(6);
@@ -613,12 +613,31 @@ function labEngine(){
       const mean=n10?s10/n10:3;c4[x]=-Math.abs(g-mean)/(mean+1);
     }
     E.push(c0,c1,c2,c3,c4);
+    {// lô ngày này năm xưa ±1 ngày
+      const o=new Float64Array(100);let n=0;for(const k of [addDays(nd,-1),nd,addDays(nd,1)]){const m=mdC[mdK(k)];if(m){n+=m.n;for(let x=0;x<100;x++)o[x]+=m.c[x]}}
+      E.push(o.map(v=>(v+10*.24)/(n+10)))}
+    {// cùng tháng các năm trước
+      const M=+nd.slice(4,6),cy=ymC[nd.slice(0,6)],o=new Float64Array(100),n=moN[M]-(cy?cy.n:0);for(let x=0;x<100;x++)o[x]=(moC[M][x]-(cy?cy.c[x]:0)+30*.24)/(n+30);E.push(o)}
+    {const q=qC[qK(nd)],o=new Float64Array(100),n=q?q.n:0;for(let x=0;x<100;x++)o[x]=((q?q.c[x]:0)+15*.24)/(n+15);E.push(o)}
+    {// tuần này (từ thứ 2)
+      const off=(wd+6)%7,o=new Float64Array(100);let n=0;for(let k=i-1;k>=0&&k>=i-off;k--){n++;for(let x=0;x<100;x++)o[x]+=AP[k*100+x]}E.push(o.map(v=>(v+5*.24)/(n+5)))}
+    E.push(wdC[wd].map(v=>(v+30*.24)/(wdN[wd]+30)));
+    {const t=i>0?D[i-1].lo[0]:0;E.push(deC[t].map(v=>(v+20*.24)/(deN[t]+20)))}
+    {// cặp lô theo đài: mỗi lô lấy số lần cùng về nhiều nhất với một lô khác, trên 52 kỳ cùng thứ
+      const P=new Int32Array(10000),o=new Float64Array(100);let n=0;
+      for(let k=i-1;k>=0&&n<52;k--)if(D[k].wd===wd){n++;const u=[];for(let x=0;x<100;x++)if(AP[k*100+x])u.push(x);for(let a=0;a<u.length;a++)for(let b=a+1;b<u.length;b++){P[u[a]*100+u[b]]++;P[u[b]*100+u[a]]++}}
+      for(let x=0;x<100;x++){let m=0;for(let y=0;y<100;y++)if(P[x*100+y]>m)m=P[x*100+y];o[x]=m}E.push(o)}
     return E;
   }
   function advance(i){
     for(let x=0;x<100;x++)if(last[x]>=0){const g=Math.min(60,Math.max(1,i-last[x]));tot[g]++;if(AP[i*100+x])hit[g]++}
     if(i>0)for(const y of D[i].lo)for(const x of D[i-1].lo)trans[y*100+x]++;
     for(let x=0;x<100;x++){ew[x]=ew[x]*.9+AP[i*100+x]*.1;if(AP[i*100+x]){if(last[x]>=0)gaps[x].push({i,g:i-last[x]-1});last[x]=i}}
+    {const d=D[i].d,k=mdK(d),M=mo[i],ym=d.slice(0,6),q=qK(d),w=D[i].wd;
+     const m=mdC[k]||(mdC[k]={n:0,c:new Float64Array(100)}),y=ymC[ym]||(ymC[ym]={n:0,c:new Float64Array(100)}),qq=qC[q]||(qC[q]={n:0,c:new Float64Array(100)});
+     m.n++;y.n++;qq.n++;moN[M]++;wdN[w]++;
+     for(let x=0;x<100;x++)if(AP[i*100+x]){m.c[x]++;y.c[x]++;qq.c[x]++;moC[M][x]++;wdC[w][x]++}
+     if(i>0){const t=D[i-1].lo[0];deN[t]++;for(let x=0;x<100;x++)if(AP[i*100+x])deC[t][x]++}}
   }
   return{experts,advance};
 }
@@ -712,10 +731,10 @@ function renderLab(){
 <div class="chips" style="margin:8px 0">${top.map(x=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default">${pad(x)}</span>`).join('')}</div>
 <p class="note">Nói thật: hỗn hợp này hơn chọn bừa khoảng ${meta.m.toFixed(2).replace('.',',')} số mỗi ngày${meta.z>=BON?'':' và chưa qua ngưỡng kiểm định'}. Nếu lô tính theo mức phổ biến 23 nghìn đồng đổi 80 nghìn đồng mỗi lần về, mỗi số cần về trung bình khoảng 0,29 lần/ngày mới hòa vốn, trong khi chọn bừa đã được khoảng 0,27. Phần chênh nhỏ ở trên chưa đủ bù khoảng cách đó.</p>`;
   };
-  if(!(LABR&&LABK===key)){try{const c=JSON.parse(ls.get('xsmb_lab')||'null');if(c&&c.key===key&&c.v===3){LABR=c.R;LABK=key}}catch(e){}}
+  if(!(LABR&&LABK===key)){try{const c=JSON.parse(ls.get('xsmb_lab')||'null');if(c&&c.key===key&&c.v===4){LABR=c.R;LABK=key}}catch(e){}}
   if(LABR&&LABK===key){show(LABR);try{renderThSum()}catch(e){}return}
   if(LABBUSY)return;LABBUSY=true;box.innerHTML='<p class="note" id="labProg">Đang chạy thử '+LABN.length+' cách trên khoảng 4.400 ngày…</p>';
-  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:3,R}))}catch(e){}show(R);try{renderThSum()}catch(e){}},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
+  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:4,R}))}catch(e){}show(R);try{renderThSum()}catch(e){}},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
 }
 
 /* ===== Sổ theo dõi ===== */
