@@ -136,6 +136,7 @@ td.n{font-weight:800;font-size:17px}
 <button class="tab" role="tab" data-t="lich-su">Lịch sử</button>
 <button class="tab" role="tab" data-t="tu-hoc">Tự học</button>
 <button class="tab" role="tab" data-t="so">Sổ</button>
+<button class="tab" role="tab" data-t="tra-cuu">Tra cứu</button>
 <button class="tab" role="tab" data-t="ket-qua">Kết quả</button>
 </div></nav>
 
@@ -272,6 +273,22 @@ td.n{font-weight:800;font-size:17px}
 </div>
 <p class="note" id="soMsg"></p>
 <div id="soMe"></div>
+</section>
+<section id="tra-cuu" hidden>
+<h2>Tra cứu đặc biệt và lô</h2>
+<div class="ctrl"><div><label for="tcD">Ngày cần xem</label><input id="tcD" type="date"></div></div>
+<p class="lbl" style="margin:10px 0 6px">Bấm vào từng mục để xem chi tiết</p>
+<details class="dt"><summary>1. Đặc biệt: ngày này năm trước, tuần, tháng, quý</summary><div class="dtb">
+<div id="tc1"></div></div></details>
+<details class="dt"><summary>2. Theo đài và thứ trong tuần</summary><div class="dtb">
+<div id="tc2"></div></div></details>
+<details class="dt"><summary>3. Đề sau đề: những ngày cùng đuôi đặc biệt</summary><div class="dtb">
+<div class="ctrl"><div><label for="tcT">Đuôi đặc biệt (2 số)</label><input id="tcT" inputmode="numeric" maxlength="2" style="width:6em"></div></div><div id="tc3"></div></div></details>
+<details class="dt"><summary>4. Lô tô ngày này và ngày mai những năm xưa</summary><div class="dtb">
+<div id="tc4"></div></div></details>
+<details class="dt"><summary>5. Cặp lô và đặc biệt theo thứ, theo đài</summary><div class="dtb">
+<div class="ctrl"><div><label for="tcW">Thứ / đài</label><select id="tcW"></select></div><div><label for="tcR">Phạm vi</label><select id="tcR"><option value="52">52 tuần</option><option value="156">3 năm</option><option value="0">Toàn bộ</option></select></div></div><div id="tc5"></div></div></details>
+<p class="note" style="margin-top:12px">Mọi bảng ở đây là dữ liệu quá khứ để tra cứu. Bên cạnh mỗi bảng có mức “nếu hoàn toàn ngẫu nhiên” để ngài so: số liệu cao hơn mức đó một chút vẫn thường chỉ do may.</p>
 </section>
 <section id="ket-qua" hidden>
 <h2>Tra cứu kết quả</h2>
@@ -782,7 +799,58 @@ function renderThSum(){
 ${mayNote(r30.map(r=>r.h-r.exp),'30 kỳ gần nhất, app')}
 <p class="note" style="margin:10px 0 0">🎲 Độ ngẫu nhiên: ${rz.bad.length?`<b>có ${rz.bad.length} chỗ lệch bất thường</b> (${rz.bad.map(r=>r.t+', '+r.lab).join('; ')}).${(()=>{const b=rz.bad.find(r=>r.t==='Lô 00–99'&&r.w>=365);if(!b)return'';const i0=Math.max(0,N-b.w),c=new Float64Array(100);for(let i=i0;i<N;i++)for(const x of D[i].lo)c[x]++;return' Lô về nhiều nhất trong phạm vi lệch: '+rank(c).slice(0,10).map(pad).join(' ')+'. Cần theo dõi xem chỗ lệch có kéo dài không.'})()}`:`${rz.n} phép kiểm tra đều bình thường, chưa thấy lô hay đầu đuôi nào về lệch thật.`}</p>`;
 }
-const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult,'so':renderSo};
+
+/* ===== Tra cứu ===== */
+const DAI=['Thái Bình','Hà Nội (thứ 2)','Quảng Ninh','Bắc Ninh','Hà Nội (thứ 5)','Hải Phòng','Nam Định'];
+const DBf=i=>D[i].n[0],tl2=i=>D[i].lo[0];
+const tbl=(h,rows)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${h.length}">Chưa có dữ liệu</td></tr>`}</tbody></table></div>`;
+const topN=(cnt,k)=>rank(cnt).slice(0,k).filter(x=>cnt[x]>0).map(x=>`<b>${pad(x)}</b> (${cnt[x]})`).join(', ')||'—';
+function tcBefore(T){let k=N;while(k>0&&D[k-1].d>=T)k--;return k}
+function renderTra(){
+  if(!$('#tcD').value)$('#tcD').value=iso(addDays(D[N-1].d,1));
+  const T=unIso($('#tcD').value),k=tcBefore(T),wT=toDate(T).getUTCDay(),Y=T.slice(0,4),MD=T.slice(4);
+  // 1
+  const yr=[];for(let i=0;i<k;i++)if(D[i].d.slice(4)===MD)yr.push(i);
+  const mon=(()=>{const t=toDate(T),o=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-o);return fromDate(t)})();
+  const wk=[],mo=[],qu=[],q0=Y+pad(Math.floor((+T.slice(4,6)-1)/3)*3+1)+'01';
+  for(let i=0;i<k;i++){const d=D[i].d;if(d>=mon)wk.push(i);if(d.slice(0,6)===T.slice(0,6))mo.push(i);if(d>=q0)qu.push(i)}
+  const sameMo=new Float64Array(100);let nsm=0;for(let i=0;i<k;i++)if(D[i].d.slice(4,6)===T.slice(4,6)&&D[i].d.slice(0,4)!==Y){sameMo[tl2(i)]++;nsm++}
+  const lst=a=>a.map(i=>`<tr><td style="white-space:nowrap">${fmt(D[i].d)}</td><td>${WD[D[i].wd]}</td><td><b>${DBf(i)}</b></td><td>${pad(tl2(i))}</td></tr>`).reverse();
+  const hdr=['Ngày','Thứ','Đặc biệt','Đuôi'];
+  const ht=a=>{const h=new Float64Array(10),t=new Float64Array(10);for(const i of a){h[tl2(i)/10|0]++;t[tl2(i)%10]++}return`Đầu về nhiều: ${topN(h,3)} · Đuôi về nhiều: ${topN(t,3)}`};
+  $('#tc1').innerHTML=`<h3>Ngày ${MD.slice(2)}/${MD.slice(0,2)} các năm trước (${yr.length} năm)</h3>${tbl(hdr,lst(yr))}
+<h3>Tuần này (từ ${fmt(mon)})</h3>${tbl(hdr,lst(wk))}
+<h3>Tháng ${T.slice(4,6)}/${Y} (${mo.length} kỳ)</h3>${tbl(hdr,lst(mo))}<p class="note">${ht(mo)}</p>
+<h3>Quý ${Math.floor((+T.slice(4,6)-1)/3)+1}/${Y} (${qu.length} kỳ)</h3><p class="note">${ht(qu)}</p>
+<h3>Đuôi đặc biệt về nhiều trong tháng ${T.slice(4,6)} các năm trước</h3><p class="note">${topN(sameMo,8)}. Trên ${nsm} kỳ, mỗi đuôi trung bình ${(nsm/100).toFixed(1).replace('.',',')} lần nếu ngẫu nhiên.</p>`;
+  // 2
+  const rows2=[1,2,3,4,5,6,0].map(w=>{const de=new Float64Array(100),lo=new Float64Array(100);let n=0;for(let i=0;i<k;i++)if(D[i].wd===w){n++;de[tl2(i)]++;for(const x of new Set(D[i].lo))lo[x]++}
+    return`<tr${w===wT?' style="background:var(--line)"':''}><td style="white-space:nowrap">${WD[w]}</td><td>${DAI[w]}</td><td>${vn(n)}</td><td>${topN(de,3)}</td><td>${rank(lo).slice(0,5).map(x=>`${pad(x)} ${(lo[x]/n*100).toFixed(0)}%`).join(', ')}</td></tr>`});
+  $('#tc2').innerHTML=`<p class="note">Lịch quay: Thứ 2 Hà Nội, Thứ 3 Quảng Ninh, Thứ 4 Bắc Ninh, Thứ 5 Hà Nội, Thứ 6 Hải Phòng, Thứ 7 Nam Định, Chủ nhật Thái Bình. Hà Nội được tách theo thứ 2 và thứ 5. Dòng tô màu là thứ của ngày đang xem.</p>${tbl(['Thứ','Đài','Số kỳ','Đuôi ĐB về nhiều','Lô về nhiều (tỷ lệ ngày)'],rows2)}<p class="note">Nếu hoàn toàn ngẫu nhiên, mỗi lô về khoảng 24% số ngày và mỗi đuôi ĐB khoảng 1% số kỳ, ở thứ nào cũng vậy.</p>`;
+  // 3
+  if($('#tcT').value==='')$('#tcT').value=pad(tl2(k-1));
+  const tv=$('#tcT').value.replace(/\D/g,'');
+  if(tv!==''){const t=+tv%100,hits=[],nx=new Float64Array(100),nl=new Float64Array(100);
+    for(let i=0;i<k-1;i++)if(tl2(i)===t){hits.push(i);nx[tl2(i+1)]++;for(const x of new Set(D[i+1].lo))nl[x]++}
+    const n=hits.length;
+    $('#tc3').innerHTML=`<p class="note">Đuôi <b>${pad(t)}</b> đã ra ở giải đặc biệt ${n} lần. Ngày hôm sau, đuôi đặc biệt về nhiều nhất: ${topN(nx,5)}; lô về nhiều nhất: ${rank(nl).slice(0,8).map(x=>`${pad(x)} (${nl[x]}/${n})`).join(', ')}. Nếu ngẫu nhiên, mỗi đuôi ĐB hôm sau về khoảng ${(n/100).toFixed(1).replace('.',',')} lần và mỗi lô khoảng ${(n*.24).toFixed(0)} lần trên ${n}.</p>${tbl(['Ngày','Đặc biệt','Hôm sau','Đặc biệt hôm sau','Đuôi'],hits.slice().reverse().map(i=>`<tr><td style="white-space:nowrap">${fmt(D[i].d)}</td><td><b>${DBf(i)}</b></td><td style="white-space:nowrap">${fmt(D[i+1].d)}</td><td><b>${DBf(i+1)}</b></td><td>${pad(tl2(i+1))}</td></tr>`))}`}
+  // 4
+  const T1=addDays(T,1),MD1=T1.slice(4),y4=[],y5=[],c4=new Float64Array(100),c5=new Float64Array(100);
+  for(let i=0;i<k;i++){if(D[i].d.slice(4)===MD){y4.push(i);for(const x of new Set(D[i].lo))c4[x]++}if(D[i].d.slice(4)===MD1&&D[i].d.slice(0,4)<Y){y5.push(i);for(const x of new Set(D[i].lo))c5[x]++}}
+  const lot=i=>[...D[i].lo].sort((a,b)=>a-b).map(pad).join(' ');
+  const t4=a=>tbl(['Năm','Đặc biệt','27 lô tô'],a.slice().reverse().map(i=>`<tr><td>${D[i].d.slice(0,4)}</td><td><b>${DBf(i)}</b></td><td style="font-size:13px">${lot(i)}</td></tr>`));
+  $('#tc4').innerHTML=`<h3>Ngày ${MD.slice(2)}/${MD.slice(0,2)} các năm trước</h3><p class="note">Lô về nhiều nhất qua ${y4.length} năm: ${rank(c4).slice(0,10).map(x=>`${pad(x)} (${c4[x]})`).join(', ')}. Ngẫu nhiên thì mỗi lô khoảng ${(y4.length*.24).toFixed(1).replace('.',',')} lần.</p>${t4(y4)}
+<h3>Ngày hôm sau ${MD1.slice(2)}/${MD1.slice(0,2)} các năm trước</h3><p class="note">Lô về nhiều nhất qua ${y5.length} năm: ${rank(c5).slice(0,10).map(x=>`${pad(x)} (${c5[x]})`).join(', ')}.</p>${t4(y5)}`;
+  // 5
+  const sel=$('#tcW');if(!sel.options.length){sel.innerHTML=[1,2,3,4,5,6,0].map(w=>`<option value="${w}">${WD[w]} · ${DAI[w]}</option>`).join('');sel.value=wT}
+  const W5=+sel.value,R5=+$('#tcR').value,idx=[];for(let i=k-1;i>=0;i--)if(D[i].wd===W5){idx.push(i);if(R5&&idx.length>=R5)break}
+  const P=new Int32Array(10000),lo5=new Float64Array(100),de5=new Float64Array(100);
+  for(const i of idx){const u=[...new Set(D[i].lo)].sort((a,b)=>a-b);for(const x of u)lo5[x]++;de5[tl2(i)]++;for(let a=0;a<u.length;a++)for(let b=a+1;b<u.length;b++)P[u[a]*100+u[b]]++}
+  const pr=[...P.keys()].sort((a,b)=>P[b]-P[a]).slice(0,15),n5=idx.length,eP=n5*.238*.238;
+  $('#tc5').innerHTML=`<p class="note">${WD[W5]} · ${DAI[W5]}: ${n5} kỳ. Lô về nhiều: ${rank(lo5).slice(0,8).map(x=>`${pad(x)} (${lo5[x]})`).join(', ')}. Đuôi đặc biệt về nhiều: ${topN(de5,5)}.</p>${tbl(['Cặp lô','Cùng về','Tỷ lệ kỳ'],pr.map(q=>`<tr><td><b>${pad(q/100|0)} – ${pad(q%100)}</b></td><td>${P[q]}</td><td>${(P[q]/n5*100).toFixed(1).replace('.',',')}%</td></tr>`))}<p class="note">Nếu ngẫu nhiên, mỗi cặp cùng về khoảng ${eP.toFixed(1).replace('.',',')} lần trên ${n5} kỳ. Có 4.950 cặp nên cặp đứng đầu luôn cao hơn mức đó nhiều, kể cả khi số quay hoàn toàn ngẫu nhiên.</p>`;
+  $('#tcD').onchange=()=>{$('#tcT').value='';renderTra()};$('#tcT').oninput=renderTra;sel.onchange=renderTra;$('#tcR').onchange=renderTra;
+}
+const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult,'so':renderSo,'tra-cuu':renderTra};
 function show(t){
   if(!R[t])t='du-doan';st.tab=t;
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
