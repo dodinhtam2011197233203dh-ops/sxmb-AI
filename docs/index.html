@@ -287,6 +287,13 @@ td.n{font-weight:800;font-size:17px}
 </div>
 <p class="note" id="soMsg"></p>
 <div id="soMe"></div>
+<details class="dt" style="margin-top:14px"><summary>Sao lưu và khôi phục sổ của ngài</summary>
+<p class="note">Xóa lịch sử hay dữ liệu trang web sẽ xóa luôn sổ này vì nó chỉ nằm trong máy. Ngài bấm <b>Sao lưu</b> để lưu ra một tệp (hoặc chép văn bản), xóa xong bấm <b>Khôi phục</b> để nhận lại. Sổ theo dõi thật và kết quả nằm trên mạng nên không cần sao lưu. Tự học tự tính lại sau vài chục giây.</p>
+<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="soBk" type="button">Sao lưu ra tệp</button><button class="btn ghost" id="soCp" type="button">Chép văn bản</button><button class="btn ghost" id="soRs" type="button">Khôi phục từ tệp</button><button class="btn ghost" id="soPs" type="button">Khôi phục từ văn bản</button></div>
+<input id="soFile" type="file" accept=".json,application/json,text/plain" hidden>
+<textarea id="soTx" rows="3" placeholder="Dán văn bản sao lưu vào đây rồi bấm Khôi phục từ văn bản" style="width:100%;margin-top:8px"></textarea>
+<p class="note" id="soBkMsg"></p>
+</details>
 </section>
 <section id="ket-qua" hidden>
 <h2>Tra cứu kết quả</h2>
@@ -784,6 +791,18 @@ function renderSo(){
     return`<tr><td style="white-space:nowrap">${fmt(e.d)}</td><td>${cells}</td><td>${occ}</td><td>${money(cost)}</td><td><b>${money(back-cost)}</b></td><td><button class="btn ghost" data-del="${e.id}" type="button" style="min-height:32px;padding:0 8px">Xóa</button></td></tr>`}).join('');
   $('#soMe').innerHTML=(days?`<div class="row" style="gap:28px;margin:12px 0"><div><div class="big">${(hit/cnt*100).toFixed(1).replace('.',',')}%</div><div class="lbl">số của ngài có về (bừa khoảng 24%)</div></div><div><div class="big">${money(ve-von)}</div><div class="lbl">lãi lỗ ${days} ngày đã có kết quả</div></div><div><div class="big">${von?(ve/von*100).toFixed(0):0}%</div><div class="lbl">tiền về / tiền vào</div></div></div>`:'')
     +(arr.length?`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Số đã chọn</th><th>Lần về</th><th>Vào</th><th>Lãi lỗ</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="note">Sổ đang trống.</p>');
+  const bkTxt=()=>JSON.stringify({app:'promax',v:1,saved:new Date().toISOString(),so:get()});
+  const bkMsg=t=>{const e=$('#soBkMsg');if(e)e.textContent=t};
+  const restore=txt=>{try{const o=JSON.parse(txt);const inc=Array.isArray(o)?o:o&&o.so;if(!Array.isArray(inc))throw 0;
+    const cur=get(),ids=new Set(cur.map(x=>x.id));let add=0;
+    inc.forEach(x=>{if(x&&/^\d{8}$/.test(x.d)&&Array.isArray(x.nums)&&!ids.has(x.id)){cur.push({id:x.id||Date.now()+add,d:x.d,nums:x.nums.map(Number).filter(v=>v>=0&&v<=99),p:+x.p||1,g:+x.g||0,a:+x.a||0});ids.add(x.id);add++}});
+    put(cur);bkMsg('Đã khôi phục '+add+' mục (bỏ qua mục đã có).');renderSo()}catch(e){bkMsg('Không đọc được bản sao lưu. Ngài kiểm tra lại tệp hoặc văn bản.')}};
+  $('#soBk').onclick=()=>{const a=get();if(!a.length){bkMsg('Sổ đang trống, chưa có gì để sao lưu.');return}
+    const bl=new Blob([bkTxt()],{type:'application/json'}),u=URL.createObjectURL(bl),k=document.createElement('a');k.href=u;k.download='promax-so-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(k);k.click();k.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);bkMsg('Đã tạo tệp sao lưu ('+a.length+' mục). Ngài nhớ giữ tệp trong mục Tệp hoặc Tải xuống.')};
+  $('#soCp').onclick=()=>{const t=bkTxt();$('#soTx').value=t;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>bkMsg('Đã chép vào bộ nhớ tạm. Ngài dán vào Ghi chú để giữ.'),()=>{$('#soTx').select();bkMsg('Văn bản đã hiện trong ô, ngài chạm giữ để chép rồi dán vào Ghi chú.')})};
+  $('#soRs').onclick=()=>$('#soFile').click();
+  $('#soFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(String(r.result));r.readAsText(f);e.target.value=''};
+  $('#soPs').onclick=()=>{const t=$('#soTx').value.trim();if(!t){bkMsg('Ngài dán văn bản sao lưu vào ô trước.');return}restore(t)};
   $('#soMe').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;put(get().filter(x=>x.id!==+b.dataset.del));renderSo()};
 }
 
