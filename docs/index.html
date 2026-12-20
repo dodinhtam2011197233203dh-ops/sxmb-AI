@@ -257,8 +257,8 @@ td.n{font-weight:800;font-size:17px}
 </section>
 
 <section id="so" hidden>
-<h2>Sổ theo dõi thật của bộ tự học</h2>
-<p class="note">Mỗi tối sau khi cập nhật kết quả, bộ tự học ghi dàn 10 số cho kỳ hôm sau vào kho, kèm giờ ghi. Bên cạnh là 10 số bốc bừa cố định theo ngày để so sánh. Không ai sửa được dòng đã ghi, nên đây là con số trúng trượt thật, không phải chạy thử quá khứ.</p>
+<h2>Sổ theo dõi thật</h2>
+<p class="note">Mỗi tối sau khi cập nhật kết quả, app ghi vào kho dàn 10 số cho kỳ hôm sau của cả bộ Tự học và tab Dự đoán, kèm giờ ghi. Đủ 100 ngày, app tự kết luận cách nào hơn bừa thật. Bên cạnh là 10 số bốc bừa cố định theo ngày để so sánh. Không ai sửa được dòng đã ghi, nên đây là con số trúng trượt thật, không phải chạy thử quá khứ.</p>
 <div id="soApp"><p class="note">Đang tải sổ…</p></div>
 <h2 style="margin-top:28px">Sổ của ngài</h2>
 <p class="note">Nhập số ngài chọn cho một ngày. App tự đối chiếu khi có kết quả và tính lãi lỗ theo giá ngài nhập. Sổ chỉ lưu trên máy này.</p>
@@ -707,16 +707,22 @@ const loCount=(i,x)=>D[i].lo.reduce((c,v)=>c+(v===x),0);
 const idxOf=d=>{let lo=0,hi=N-1;while(lo<=hi){const m=(lo+hi)>>1;if(D[m].d===d)return m;if(D[m].d<d)lo=m+1;else hi=m-1}return -1};
 const money=v=>(v<0?'−':'')+vn(Math.round(Math.abs(v)))+'k';
 function renderSo(){
-  if(!SOT&&!SOTL){SOTL=true;fetch('so-theo-doi.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{SOT=t.trim().split('\n').slice(1).filter(Boolean).map(l=>{const c=l.split(',');return{d:c[0],ai:c[1].split(' ').map(Number),rd:c[2].split(' ').map(Number),at:c[4]}});renderSo()}).catch(()=>{SOT=[];renderSo()})}
+  if(!SOT&&!SOTL){SOTL=true;fetch('so-theo-doi.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{SOT=t.trim().split('\n').slice(1).filter(Boolean).map(l=>{const c=l.split(',');return{d:c[0],ai:c[1].split(' ').map(Number),rd:c[2].split(' ').map(Number),at:c[4],ap:c[5]?c[5].split(' ').map(Number):null}});renderSo()}).catch(()=>{SOT=[];renderSo()})}
   const box=$('#soApp');
   if(SOT){
-    let n=0,ha=0,hr=0,ex=0;const dfs=[];
+    const S={ai:[],ap:[],rd:[]},NEED=100,ZC=2.24;let n=0;
+    const cell=(arr,set)=>arr?arr.map(x=>set.has(x)?`<span class="hit">${pad(x)}</span>`:`<span class="miss">${pad(x)}</span>`).join(' '):'<span class="lbl">—</span>';
     const tr=SOT.slice().reverse().map(r=>{const i=idxOf(r.d);
-      if(i<0)return`<tr><td>${fmt(r.d)}</td><td>${r.ai.map(pad).join(' ')}</td><td colspan="3">Chờ kết quả</td></tr>`;
-      const set=new Set(D[i].lo),a=r.ai.filter(x=>set.has(x)).length,b=r.rd.filter(x=>set.has(x)).length;n++;ha+=a;hr+=b;ex+=set.size/10;dfs.push(a-set.size/10);
-      return`<tr><td style="white-space:nowrap">${fmt(r.d)}</td><td>${r.ai.map(x=>set.has(x)?`<span class="hit">${pad(x)}</span>`:`<span class="miss">${pad(x)}</span>`).join(' ')}</td><td><b>${a}</b></td><td>${b}</td><td>${(set.size/10).toFixed(1)}</td></tr>`}).join('');
-    box.innerHTML=(n?`<div class="row" style="gap:28px;margin-bottom:12px"><div><div class="big">${(ha/n).toFixed(2)}/10</div><div class="lbl">bộ tự học, ${n} ngày thật</div></div><div><div class="big">${(hr/n).toFixed(2)}/10</div><div class="lbl">10 số bốc bừa</div></div><div><div class="big">${(ex/n).toFixed(2)}/10</div><div class="lbl">mức trung bình lý thuyết</div></div></div><p class="note">${n<60?'Mới có '+n+' ngày: còn quá ít để kết luận, cần vài tháng.':'Chênh lệch dưới khoảng 0,1 số/ngày vẫn là dao động ngẫu nhiên.'}</p>${mayNote(dfs,'Bộ tự học (sổ thật)')}`:'<p class="note">Chưa có ngày nào có kết quả để chấm. Dòng đầu tiên sẽ được chấm sau kỳ quay tối nay.</p>')
-      +`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Dàn đã ghi trước giờ quay</th><th>Trúng</th><th>Bừa</th><th>TB</th></tr></thead><tbody>${tr}</tbody></table></div>`;
+      if(i<0)return`<tr><td style="white-space:nowrap">${fmt(r.d)}</td><td>${r.ai.map(pad).join(' ')}</td><td>${r.ap?r.ap.map(pad).join(' '):'—'}</td><td colspan="3">Chờ kết quả</td></tr>`;
+      const set=new Set(D[i].lo),t=set.size/10,h=a=>a.filter(x=>set.has(x)).length;n++;
+      S.ai.push(h(r.ai)-t);S.rd.push(h(r.rd)-t);if(r.ap)S.ap.push(h(r.ap)-t);
+      return`<tr><td style="white-space:nowrap">${fmt(r.d)}</td><td>${cell(r.ai,set)}</td><td>${cell(r.ap,set)}</td><td><b>${h(r.ai)}</b></td><td><b>${r.ap?h(r.ap):'—'}</b></td><td>${h(r.rd)}</td></tr>`}).join('');
+    const av=a=>a.length?a.reduce((p,q)=>p+q,0)/a.length:0,zz=a=>{const k=a.length;if(k<3)return 0;const m=av(a),sd=Math.sqrt(a.reduce((p,q)=>p+(q-m)**2,0)/(k-1))||1;return m/(sd/Math.sqrt(k))};
+    const verdict=(a,name)=>a.length<NEED?`${name}: còn ${NEED-a.length} ngày nữa mới đủ để kết luận.`:zz(a)>=ZC?`${name}: <b>hơn bừa thật</b> sau ${a.length} ngày (độ tin +${zz(a).toFixed(1).replace('.',',')}).`:zz(a)<=-ZC?`${name}: <b>kém bừa thật</b> sau ${a.length} ngày.`:`${name}: sau ${a.length} ngày <b>chưa hơn bừa</b>, chênh lệch chỉ do may.`;
+    const T=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(2).replace('.',',');
+    box.innerHTML=(n?`<div class="row" style="gap:24px;margin-bottom:10px"><div><div class="big">${T(av(S.ai))}</div><div class="lbl">Tự học so với mức TB</div></div><div><div class="big">${S.ap.length?T(av(S.ap)):'—'}</div><div class="lbl">Dự đoán so với mức TB</div></div><div><div class="big">${T(av(S.rd))}</div><div class="lbl">Bốc bừa so với mức TB</div></div></div><p class="note">Số trúng mỗi ngày hơn hay kém mức trung bình lý thuyết, tính trên ${n} ngày thật.</p>`:'<p class="note">Chưa có ngày nào có kết quả để chấm.</p>')
+      +`<p class="note">${verdict(S.ai,'Tự học')}<br>${verdict(S.ap,'Dự đoán')}</p>${n>=5?mayNote(S.ai,'Tự học (sổ thật)'):''}`
+      +`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Tự học</th><th>Dự đoán</th><th>Trúng TH</th><th>Trúng DĐ</th><th>Bừa</th></tr></thead><tbody>${tr}</tbody></table></div>`;
   }
   // sổ cá nhân
   const get=()=>{try{return JSON.parse(ls.get('xsmb_so')||'[]')}catch(e){return[]}},put=a=>ls.set('xsmb_so',JSON.stringify(a));
@@ -753,7 +759,7 @@ function rndTests(){
   for(const[w,lab]of win){const i0=Math.max(0,N-w),n=N-i0,c=new Float64Array(100),hd=new Float64Array(10),tl=new Float64Array(10),de=new Float64Array(100);
     for(let i=i0;i<N;i++){for(const x of D[i].lo){c[x]++;hd[x/10|0]++;tl[x%10]++}de[D[i].lo[0]]++}
     const chi=(a,E)=>a.reduce((p,v)=>p+(v-E)**2/E,0),tot=n*27;
-    T.push({lab,t:'Lô 00–99',p:chiP(chi(c,tot/100),99),hot:rank(c)[0]});
+    T.push({lab,w,t:'Lô 00–99',p:chiP(chi(c,tot/100),99)});
     T.push({lab,t:'Đầu 0–9',p:chiP(chi(hd,tot/10),9)});
     T.push({lab,t:'Đuôi 0–9',p:chiP(chi(tl,tot/10),9)});
     if(n>=300)T.push({lab,t:'Đề 2 số cuối',p:chiP(chi(de,n/100),99)});}
@@ -774,7 +780,7 @@ function renderThSum(){
   box.innerHTML=`<h3 style="margin-top:0">Dàn bộ tự học cho ${nx}</h3><div class="chips" style="margin:8px 0 12px">${dan}</div>
 <div class="row" style="gap:24px"><div><div class="big">${(h/r30.length).toFixed(2)}/10</div><div class="lbl">app, 30 kỳ gần nhất</div></div><div><div class="big">${(e/r30.length).toFixed(2)}/10</div><div class="lbl">chọn bừa</div></div></div>
 ${mayNote(r30.map(r=>r.h-r.exp),'30 kỳ gần nhất, app')}
-<p class="note" style="margin:10px 0 0">🎲 Độ ngẫu nhiên: ${rz.bad.length?`<b>có ${rz.bad.length} chỗ lệch bất thường</b> (${rz.bad.map(r=>r.t+', '+r.lab).join('; ')}), xem chi tiết bên dưới.`:`${rz.n} phép kiểm tra đều bình thường, chưa thấy lô hay đầu đuôi nào về lệch thật.`}</p>`;
+<p class="note" style="margin:10px 0 0">🎲 Độ ngẫu nhiên: ${rz.bad.length?`<b>có ${rz.bad.length} chỗ lệch bất thường</b> (${rz.bad.map(r=>r.t+', '+r.lab).join('; ')}).${(()=>{const b=rz.bad.find(r=>r.t==='Lô 00–99'&&r.w>=365);if(!b)return'';const i0=Math.max(0,N-b.w),c=new Float64Array(100);for(let i=i0;i<N;i++)for(const x of D[i].lo)c[x]++;return' Lô về nhiều nhất trong phạm vi lệch: '+rank(c).slice(0,10).map(pad).join(' ')+'. Cần theo dõi xem chỗ lệch có kéo dài không.'})()}`:`${rz.n} phép kiểm tra đều bình thường, chưa thấy lô hay đầu đuôi nào về lệch thật.`}</p>`;
 }
 const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult,'so':renderSo};
 function show(t){
