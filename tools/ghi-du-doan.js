@@ -13,13 +13,25 @@ const a=html.indexOf('/* ===== Phòng thí nghiệm'),b=html.indexOf("const R={'
 const seg=html.slice(a,b);
 const $=()=>null,ls={get:()=>null,set(){}},fmt=d=>d,pad=x=>String(x).padStart(2,'0'),esc=String,vn=String;
 eval(seg+';globalThis.__run=labRun;');
+
+function appDan(next){
+  const i0=html.indexOf('const L=[5,5,5,5,5'),i1=html.indexOf('function deScores');
+  const el={textContent:'',innerHTML:'',value:''},$=()=>el;
+  const code=html.slice(i0,i1)+`;base_fill();build();learn();const w=toDate("${next}").getUTCDay();const sc=scores(N,w,0,GAN.last);return rank(sc).slice(0,10);`;
+  const rowsTxt=rows;
+  const f=new Function('$','rowsTxt','document','location','localStorage',code.replace('const base={},extra={};','const base={},extra={};function base_fill(){for(const[d,v]of rowsTxt)base[d]=v}'));
+  return f($,rowsTxt,{},{protocol:'http:'},null);
+}
 const next=addDays(D[N-1].d,1),out=path.join(root,'docs/so-theo-doi.csv');
-let csv=fs.existsSync(out)?fs.readFileSync(out,'utf8'):'ngay,du_doan,boc_bua,du_lieu_den,ghi_luc\n';
-if(csv.split('\n').some(l=>l.startsWith(next+','))){console.log('Đã có dòng cho',next);process.exit(0)}
+let csv=fs.existsSync(out)?fs.readFileSync(out,'utf8'):'ngay,du_doan,boc_bua,du_lieu_den,ghi_luc,du_doan_app\n';
+csv=csv.replace(/^ngay,du_doan,boc_bua,du_lieu_den,ghi_luc\n/,'ngay,du_doan,boc_bua,du_lieu_den,ghi_luc,du_doan_app\n');
+const APP=appDan(next).map(pad).join(' ');
+{const ls=csv.split('\n'),k=ls.findIndex(l=>l.startsWith(next+','));
+ if(k>=0){const c=ls[k].split(',');if(c.length<6||!c[5]){c[5]=APP;ls[k]=c.join(',');fs.writeFileSync(out,ls.join('\n'));console.log('Bổ sung dàn Dự đoán cho',next,APP)}else console.log('Đã có dòng cho',next);process.exit(0)}}
 // số bốc bừa: cố định theo ngày, để so sánh công bằng
 let h=0;for(const c of next)h=(h*131+c.charCodeAt(0))>>>0;const rnd=()=>(h=(h*1664525+1013904223)>>>0)/4294967296;
 const pool=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
 __run(R=>{
-  const line=[next,R.top.map(pad).join(' '),pool.slice(0,10).sort((x,y)=>x-y).map(pad).join(' '),D[N-1].d,new Date().toISOString()].join(',');
+  const line=[next,R.top.map(pad).join(' '),pool.slice(0,10).sort((x,y)=>x-y).map(pad).join(' '),D[N-1].d,new Date().toISOString(),APP].join(',');
   if(!csv.endsWith('\n'))csv+='\n';fs.writeFileSync(out,csv+line+'\n');console.log('Đã ghi',line);
 });
