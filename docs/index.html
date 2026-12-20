@@ -869,7 +869,7 @@ function renderTra(){
   $('#tc5').innerHTML=`<p class="note">${WD[W5]} · ${DAI[W5]}: ${n5} kỳ. Lô về nhiều: ${rank(lo5).slice(0,8).map(x=>`${pad(x)} (${lo5[x]})`).join(', ')}. Đuôi đặc biệt về nhiều: ${topN(de5,5)}.</p>${tbl(['Cặp lô','Cùng về','Tỷ lệ kỳ'],pr.map(q=>`<tr><td><b>${pad(q/100|0)} – ${pad(q%100)}</b></td><td>${P[q]}</td><td>${(P[q]/n5*100).toFixed(1).replace('.',',')}%</td></tr>`))}<p class="note">Nếu ngẫu nhiên, mỗi cặp cùng về khoảng ${eP.toFixed(1).replace('.',',')} lần trên ${n5} kỳ. Có 4.950 cặp nên cặp đứng đầu luôn cao hơn mức đó nhiều, kể cả khi số quay hoàn toàn ngẫu nhiên.</p>`;
   $('#tcD').onchange=()=>{$('#tcT').value='';renderTra()};$('#tcT').oninput=renderTra;sel.onchange=renderTra;$('#tcR').onchange=renderTra;
 }
-const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult,'so':renderSo,'tra-cuu':renderTra};
+const R={'lich-su':renderHist,'du-doan':renderPredict,'tu-hoc':renderLearn,'tan-suat':renderFreq,'lo-gan':renderGan,'cap-so':renderPairs,'ket-qua':renderResult,'so':renderSo};
 function show(t){
   if(!R[t])t='du-doan';st.tab=t;
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
