@@ -1092,7 +1092,6 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),3600e3)}).catch(()=>{}));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update())});
 }
-}
 
 /* ===== Soi lô: mọi góc độ, chỉ tính từ 01/01/2017 ===== */
 let SOIX=null;
@@ -1166,6 +1165,9 @@ $('#soiBtn').onclick=()=>{if(!N)return;try{const v=localStorage.getItem('xsmb_so
 $('#soiX').onclick=()=>{const d=$('#soiDlg');d.close?d.close():d.removeAttribute('open')};
 $('#soiDlg').addEventListener('click',e=>{if(e.target.id==='soiDlg')e.target.close()});
 try{const v=localStorage.getItem('xsmb_soi');if(v!=null){SOIX=+v;$('#soiBtnN').textContent=pad(SOIX)}}catch(_){}
+
+
+}
 </script>
 
 </body></html>
