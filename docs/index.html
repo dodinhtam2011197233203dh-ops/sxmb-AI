@@ -130,6 +130,10 @@ td.n{font-weight:800;font-size:17px}
 </form>
 <div id="linkMsg" hidden></div>
 </div></header>
+<dialog id="soiDlg" aria-labelledby="soiT"><div class="soiHd"><h2 id="soiT">Soi lô · chọn một số</h2><button class="btn" id="soiX" type="button" style="min-height:40px;padding:6px 14px">Đóng</button></div>
+<p class="note" style="margin:10px 16px 0">Chỉ tính từ 01/01/2017, khi XSMB chuyển sang lồng cầu thổi khí tự động. Số nhỏ dưới mỗi ô là số kỳ đang gan, chữ đỏ là gan từ 10 kỳ.</p>
+<div class="soiG" id="soiG"></div><div id="soiOut"></div></dialog>
+
 
 <section id="paste" class="band" hidden><div class="wrap">
 <h3>Thêm kỳ mới bằng cách dán nội dung trang</h3>
@@ -1164,7 +1168,4 @@ $('#soiDlg').addEventListener('click',e=>{if(e.target.id==='soiDlg')e.target.clo
 try{const v=localStorage.getItem('xsmb_soi');if(v!=null){SOIX=+v;$('#soiBtnN').textContent=pad(SOIX)}}catch(_){}
 </script>
 
-<dialog id="soiDlg" aria-labelledby="soiT"><div class="soiHd"><h2 id="soiT">Soi lô · chọn một số</h2><button class="btn" id="soiX" type="button" style="min-height:40px;padding:6px 14px">Đóng</button></div>
-<p class="note" style="margin:10px 16px 0">Chỉ tính từ 01/01/2017, khi XSMB chuyển sang lồng cầu thổi khí tự động. Số nhỏ dưới mỗi ô là số kỳ đang gan, chữ đỏ là gan từ 10 kỳ.</p>
-<div class="soiG" id="soiG"></div><div id="soiOut"></div></dialog>
 </body></html>
