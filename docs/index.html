@@ -97,6 +97,20 @@ td.n{font-weight:800;font-size:17px}
 .dd td:first-child{font-weight:800;color:var(--red);width:2.5em}
 .detail{margin-top:12px;min-height:3.2em}
 .dt{border:1.5px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}.dt>summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}.dt>summary::-webkit-details-marker{display:none}.dt>summary::after{content:"＋";color:var(--red);font-weight:800}.dt[open]>summary::after{content:"－"}.dtb{padding:0 16px 16px}
+#soiBtn{position:absolute;top:0;right:0;display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--gold);background:#ffffff14;color:#fff;font-weight:800;cursor:pointer}
+#soiBtn b{background:var(--gold);color:#241a00;border-radius:8px;padding:1px 8px;font-variant-numeric:tabular-nums}
+#soiDlg{border:0;border-radius:18px;padding:0;width:min(640px,96vw);max-height:92dvh;background:var(--bg);color:var(--ink)}
+#soiDlg::backdrop{background:#0008}
+.soiHd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--redk);color:#fff}
+.soiHd h2{margin:0;font-size:19px}
+.soiG{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:12px 12px 4px}
+.soiG button{aspect-ratio:1/1;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-weight:800;font-size:clamp(12px,3.3vw,16px);padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-variant-numeric:tabular-nums}
+.soiG button small{font-size:10px;font-weight:500;color:var(--mut)}
+.soiG button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.soiG button[aria-pressed=true] small{color:#fff}
+.soiG button.g1 small{color:var(--red);font-weight:700}
+#soiOut{padding:8px 16px 20px}
+#soiOut h3{font-size:16px;margin:16px 0 4px}#soiOut ul{margin:0;padding-left:18px}#soiOut li{margin:3px 0}
+.soiV{display:inline-block;border-radius:6px;padding:0 6px;font-size:13px;font-weight:700}.soiV.up{background:var(--red);color:#fff}.soiV.dn{background:var(--cell);color:var(--mut)}.soiV.eq{border:1px solid var(--line);color:var(--mut)}
 .hit{background:var(--red);color:#fff;border-radius:6px;padding:0 4px}
 .miss{color:var(--mut)}
 .fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -106,8 +120,9 @@ td.n{font-weight:800;font-size:17px}
 @media(max-width:600px){th,td{padding:7px 6px}table{font-size:14px}}
 </style>
 
-<header class="band"><div class="wrap">
-<h1>Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 5.0</small></h1>
+<header class="band"><div class="wrap" style="position:relative">
+<button id="soiBtn" type="button" aria-haspopup="dialog">🔍 Soi lô <b id="soiBtnN">--</b></button>
+<h1 style="padding-right:140px">Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 5.0</small></h1>
 <p class="sub" id="sub">Đang tải dữ liệu kết quả xổ số miền Bắc…</p>
 <form id="linkForm" autocomplete="off">
 <input id="url" type="url" inputmode="url" placeholder="Dán link trang kết quả, ví dụ https://ketqua16.net" aria-label="Link trang kết quả xổ số">
@@ -1074,6 +1089,82 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update())});
 }
 }
+
+/* ===== Soi lô: mọi góc độ, chỉ tính từ 01/01/2017 ===== */
+let SOIX=null;
+function soiCtx(){
+  let s0=0;while(s0<N&&D[s0].d<'20170101')s0++;
+  const nx=addDays(D[N-1].d,1),wn=toDate(nx).getUTCDay(),days=N-s0;
+  // gan hiện tại mỗi lô và nền chung
+  const gan=[],lastI=[];for(let x=0;x<100;x++){let j=N-1;while(j>=s0&&!D[j].lo.includes(x))j--;lastI[x]=j;gan[x]=j>=s0?N-1-j:days}
+  let tot=0;for(let i=s0;i<N;i++)tot+=new Set(D[i].lo).size;const p=tot/days/100;
+  return{s0,nx,wn,days,gan,lastI,p};
+}
+function soiGrid(){
+  const C=soiCtx(),g=$('#soiG');
+  g.innerHTML=[...Array(100).keys()].map(x=>`<button type="button" data-x="${x}" aria-pressed="${SOIX===x}" class="${C.gan[x]>=10?'g1':''}">${pad(x)}<small>${C.gan[x]}</small></button>`).join('');
+  g.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;SOIX=+b.dataset.x;try{localStorage.setItem('xsmb_soi',SOIX)}catch(_){}
+    g.querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',+k.dataset.x===SOIX));$('#soiBtnN').textContent=pad(SOIX);soiRender(C);$('#soiOut').scrollIntoView({behavior:'smooth',block:'start'})};
+  if(SOIX!=null)soiRender(C);else $('#soiOut').innerHTML='';
+}
+function soiRender(C){
+  const x=SOIX,{s0,nx,wn,days,gan,p}=C,has=(i,v)=>D[i].lo.includes(v),cnt=(i,v)=>D[i].lo.reduce((c,q)=>c+(q===v),0);
+  const pc=v=>(v*100).toFixed(1).replace('.',',')+'%',n1=v=>v.toFixed(1).replace('.',',');
+  const zt=(k,n,q)=>n?(k-n*q)/Math.sqrt(n*q*(1-q)||1):0;
+  const tag=z=>Math.abs(z)<2?'<span class="soiV eq">bình thường</span>':z>0?'<span class="soiV up">cao hơn rõ</span>':'<span class="soiV dn">thấp hơn rõ</span>';
+  const hits=[];for(let i=s0;i<N;i++)if(has(i,x))hits.push(i);
+  const g=gan[x],gaps=[];for(let k=1;k<hits.length;k++)gaps.push(hits[k]-hits[k-1]-1);
+  const y0=D[N-1].d.slice(0,4)+'0101',gy=[];for(let k=1;k<hits.length;k++)if(D[hits[k]].d>=y0)gy.push(hits[k]-hits[k-1]-1);
+  const av=a=>a.length?a.reduce((q,r)=>q+r,0)/a.length:0;
+  const mx=Math.max(g,...gaps),m365=Math.max(g,...gaps.filter((_,k)=>hits[k+1]>N-366));
+  const rate=hits.length/days;
+  // gan đúng g → hôm sau
+  let a1=0,b1=0,A=0,B=0;const cur=new Int32Array(100).fill(-1);
+  for(let i=s0;i<N;i++){for(let v=0;v<100;v++){if(cur[v]===g){B++;if(has(i,v))A++;if(v===x){b1++;if(has(i,v))a1++}}}
+    const st=new Set(D[i].lo);for(let v=0;v<100;v++)cur[v]=st.has(v)?0:(cur[v]<0?(i===s0?-1:-1):cur[v]+1)}
+  // nóng
+  const win=w=>{let c=0,o=0;for(let i=Math.max(s0,N-w);i<N;i++){if(has(i,x))c++;o+=cnt(i,x)}return[c,o]};
+  const W=[30,90,365].map(w=>{const[c,o]=win(w);return{w,c,o,e:w*p,z:zt(c,w,p)}});
+  // cùng thứ
+  let wc=0,wnn=0,yc=0,yn=0;for(let i=s0;i<N;i++)if(D[i].wd===wn){wnn++;if(has(i,x))wc++;if(D[i].d>=y0){yn++;if(has(i,x))yc++}}
+  // ngày này năm xưa ±1
+  const md=[-1,0,1].map(k=>addDays(nx,k).slice(4)),yrs={};for(let i=s0;i<N;i++){const y=D[i].d.slice(0,4);if(md.includes(D[i].d.slice(4))&&y<nx.slice(0,4)){yrs[y]=yrs[y]||has(i,x)}}
+  const yk=Object.keys(yrs).sort(),yh=yk.filter(y=>yrs[y]),pw=1-Math.pow(1-p,3);
+  // đề sau đề
+  const de=D[N-1].lo[0];let dc=0,dn=0;for(let i=s0;i<N-1;i++)if(D[i].lo[0]===de){dn++;if(has(i+1,x))dc++}
+  // cặp lộn, đầu đuôi
+  const lx=(x%10)*10+Math.floor(x/10),kep=lx===x;
+  let hd=0,ht=0;const lw=Math.max(s0,N-30);for(let i=lw;i<N;i++)D[i].lo.forEach(v=>{if(Math.floor(v/10)===Math.floor(x/10))hd++;if(v%10===x%10)ht++});const ed=(N-lw)*27/10;
+  // đề
+  const dd=[];for(let i=s0;i<N;i++)if(D[i].lo[0]===x)dd.push(i);
+  // app
+  let app='';try{learn();const sc=scores(N,wn,0,GAN.last),rk=rank(sc),r=rk.indexOf(x)+1,th=(LABR&&LABK===N+':'+D[N-1].d)?LABR.top:null,ds=deScores(wn),dr=rank(ds).indexOf(x)+1;
+    app=`<li>Dự đoán: hạng <b>${r}</b>/100, ước tính ${pc(sc[x])}${r<=10?' · <b>có trong dàn 10 số</b>':''}.</li><li>Tự học: ${th?(th.includes(x)?'<b>có trong dàn 10 số</b>':'không có trong dàn 10 số'):'đang tính, mở tab Tự học một lúc rồi xem lại'}.</li><li>Đề: hạng ${dr}/100, ước tính ${pc(ds[x])}${dr<=3?' · có trong 3 đề tham khảo':''}.</li>`}catch(e){app='<li>Chưa tính được phần này.</li>'}
+  const WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+  const zs=[zt(a1,b1,B?A/B:p),...W.map(o=>o.z),zt(wc,wnn,rate),zt(yh.length,yk.length,pw),zt(dc,dn,p)];
+  const strong=zs.filter(z=>Math.abs(z)>=2).length;
+  $('#soiOut').innerHTML=`<h2 style="margin:6px 0 2px">Lô ${pad(x)} · kỳ ${fmt(nx)} (${WD[wn]})</h2><p class="note" style="margin:0">Từ 01/01/2017: ${days.toLocaleString('vi-VN')} kỳ. Mức chung mỗi lô về ${pc(p)} số ngày, riêng ${pad(x)} là ${pc(rate)}.</p>
+<h3>Gan và chu kỳ</h3><ul><li>Đang gan <b>${g}</b> kỳ${hits.length?`, lần về gần nhất ${fmt(D[hits[hits.length-1]].d)}${cnt(hits[hits.length-1],x)>1?' (về '+cnt(hits[hits.length-1],x)+' nháy)':''}`:''}.</li>
+<li>Kỷ lục gan: ${m365} kỳ trong 365 ngày, ${mx} kỳ từ 2017.</li>
+<li>Khoảng cách trung bình giữa 2 lần về: ${n1(av(gaps))} kỳ (năm nay ${gy.length?n1(av(gy)):'—'}). 10 lần gần nhất: ${gaps.slice(-10).join(', ')||'—'}.</li>
+<li>Khi ${pad(x)} gan đúng ${g} kỳ, hôm sau về ${a1}/${b1} lần (${b1?pc(a1/b1):'—'}). Mọi lô gan ${g} kỳ: ${B?pc(A/B):'—'}. ${tag(zt(a1,b1,B?A/B:p))}</li></ul>
+<h3>Độ nóng</h3><ul>${W.map(o=>`<li>${o.w} kỳ: về ${o.c} ngày (${o.o} nháy), thường khoảng ${n1(o.e)}. ${tag(o.z)}</li>`).join('')}</ul>
+<h3>${WD[wn]}</h3><ul><li>Từ 2017, ${pad(x)} về ${wc}/${wnn} ${WD[wn].toLowerCase()} (${pc(wc/(wnn||1))}), mức riêng của nó ${pc(rate)}. ${tag(zt(wc,wnn,rate))}</li><li>Năm nay: ${yc}/${yn}.</li></ul>
+<h3>Ngày này năm xưa (±1 ngày)</h3><ul><li>${yh.length}/${yk.length} năm có ${pad(x)} về quanh ${fmt(nx).slice(0,5)}${yh.length?' ('+yh.join(', ')+')':''}. Hên xui thì khoảng ${pc(pw)}. ${tag(zt(yh.length,yk.length,pw))}</li></ul>
+<h3>Đề sau đề</h3><ul><li>Đề hôm qua ${pad(de)}. Sau ${dn} lần đề ${pad(de)}, hôm sau có ${pad(x)} ${dc} lần (${dn?pc(dc/dn):'—'}). ${dn<30?'<span class="soiV eq">mẫu nhỏ</span>':tag(zt(dc,dn,p))}</li></ul>
+<h3>Cặp lộn, đầu đuôi</h3><ul><li>${kep?`${pad(x)} là số kép, không có cặp lộn.`:`Cặp lộn ${pad(lx)}: đang gan ${gan[lx]} kỳ${gan[lx]===0?' (vừa về hôm qua)':''}.`}</li>
+<li>${pad(x)} ${has(N-1,x)?'<b>có về</b>':'không về'} hôm qua.</li><li>30 kỳ: đầu ${Math.floor(x/10)} về ${hd} nháy, đuôi ${x%10} về ${ht} nháy (thường khoảng ${Math.round(ed)}).</li>
+<li>Đề ${pad(x)}: về ${dd.length} lần từ 2017${dd.length?', gần nhất '+fmt(D[dd[dd.length-1]].d):''}.</li></ul>
+<h3>Trong app</h3><ul>${app}</ul>
+<div class="panel" style="margin-top:14px"><b>Tóm lại:</b> ${strong?`có ${strong} góc lệch khỏi mức thường. Soi đủ nhiều góc thì kiểu gì cũng có vài góc lệch do may rủi, nên chưa nên tin hẳn.`:'không có góc nào lệch rõ khỏi mức thường.'} Khả năng ${pad(x)} về kỳ tới vẫn quanh <b>${pc(p)}</b>, như mọi con khác. Kiểm tra độ ngẫu nhiên chưa thấy lô nào về lệch thật.</div>`;
+}
+$('#soiBtn').onclick=()=>{if(!N)return;try{const v=localStorage.getItem('xsmb_soi');if(SOIX==null&&v!=null)SOIX=+v}catch(_){}soiGrid();const d=$('#soiDlg');d.showModal?d.showModal():d.setAttribute('open','')};
+$('#soiX').onclick=()=>{const d=$('#soiDlg');d.close?d.close():d.removeAttribute('open')};
+$('#soiDlg').addEventListener('click',e=>{if(e.target.id==='soiDlg')e.target.close()});
+try{const v=localStorage.getItem('xsmb_soi');if(v!=null){SOIX=+v;$('#soiBtnN').textContent=pad(SOIX)}}catch(_){}
 </script>
 
+<dialog id="soiDlg" aria-labelledby="soiT"><div class="soiHd"><h2 id="soiT">Soi lô · chọn một số</h2><button class="btn" id="soiX" type="button" style="min-height:40px;padding:6px 14px">Đóng</button></div>
+<p class="note" style="margin:10px 16px 0">Chỉ tính từ 01/01/2017, khi XSMB chuyển sang lồng cầu thổi khí tự động. Số nhỏ dưới mỗi ô là số kỳ đang gan, chữ đỏ là gan từ 10 kỳ.</p>
+<div class="soiG" id="soiG"></div><div id="soiOut"></div></dialog>
 </body></html>
