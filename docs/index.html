@@ -122,7 +122,7 @@ td.n{font-weight:800;font-size:17px}
 
 <header class="band"><div class="wrap" style="position:relative">
 <button id="soiBtn" type="button" aria-haspopup="dialog">🔍 Soi lô <b id="soiBtnN">--</b></button>
-<h1 style="padding-right:140px">Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 5.0</small></h1>
+<h1 style="padding-right:140px">Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 6.0</small></h1>
 <p class="sub" id="sub">Đang tải dữ liệu kết quả xổ số miền Bắc…</p>
 <form id="linkForm" autocomplete="off">
 <input id="url" type="url" inputmode="url" placeholder="Dán link trang kết quả, ví dụ https://ketqua16.net" aria-label="Link trang kết quả xổ số">
@@ -265,8 +265,8 @@ td.n{font-weight:800;font-size:17px}
 <div class="ctrl"><div><label for="mpA">Đề 1 ăn mấy</label><input id="mpA" type="number" inputmode="numeric" min="1" max="1000" value="70" style="width:6em"></div><div><label for="mpK">Số kỳ giả lập</label><select id="mpK"><option value="100">100</option><option value="1000">1.000</option><option value="10000">10.000</option><option value="200000" selected>200.000</option></select></div><button class="btn" id="mpGo" type="button">Chạy lại</button></div>
 <div id="mpOut"></div>
 </div></details>
-<details class="dt"><summary>Phòng thí nghiệm: 28 cách chọn số</summary><div class="dtb">
-<p class="note">Bộ học chạy thử 24 cách chọn số, gồm cả các cách theo ngày này năm xưa, tháng, quý, tuần, đài, đề sau đề, cặp lô theo đài, cặp lộn, lô rơi liên tiếp và xiên 2 nóng. Chạy theo kiểu “đi dần về phía trước” trên khoảng 4.000 ngày, chia 4 giai đoạn: mỗi ngày chỉ được dùng dữ liệu của những ngày trước đó. Cách nào chỉ hay ở một giai đoạn thì không được tin. Máy tính lại mỗi khi có kỳ mới.</p>
+<details class="dt"><summary>Phòng thí nghiệm: 43 cách chọn số, có 15 thuật toán AI</summary><div class="dtb">
+<p class="note">Bộ học chạy thử 43 cách chọn số. 28 cách là thống kê, gồm cả các cách theo ngày này năm xưa, tháng, quý, tuần, đài, đề sau đề, cặp lô theo đài, cặp lộn, lô rơi liên tiếp và xiên 2 nóng. Chạy theo kiểu “đi dần về phía trước” trên khoảng 4.000 ngày, chia 4 giai đoạn: mỗi ngày chỉ được dùng dữ liệu của những ngày trước đó. Cách nào chỉ hay ở một giai đoạn thì không được tin. Máy tính lại mỗi khi có kỳ mới. <b>15 cách tên bắt đầu bằng “AI”</b> là thuật toán học máy: chúng đọc cả 28 thống kê trên hoặc chuỗi kết quả thô, tự chỉnh sau mỗi kỳ. Đã thử cấy quy luật giả vào dữ liệu: khi 10 số được ưu ái khoảng 1% số lượt quay, bộ học vẫn tìm ra được. Còn trên dữ liệu ngẫu nhiên hoàn toàn, vẫn có cách đạt độ tin +3,2 chỉ nhờ may.</p>
 <div id="labOut"><p class="note">Đang chạy thử…</p></div>
 </div></details>
 <details class="dt"><summary>Kết quả nghiên cứu: 21 cách chọn số (2022–2026)</summary><div class="dtb">
@@ -611,7 +611,102 @@ function renderLearn(){
 
 /* ===== Phòng thí nghiệm tự học 3.0 ===== */
 const LABN=['Nóng 30 kỳ','Nóng 90 kỳ','Nóng 365 kỳ','Cùng thứ trong tuần','Nhịp gan','Đầu × đuôi nóng','Chu kỳ 7 ngày','Đà gần nhất (EWMA)','Nối từ kỳ trước','Số đảo của kỳ trước','Đề kỳ trước','Cùng ngày trong tháng','Đến kỳ theo chu kỳ riêng','Gan so với cực đại 365 ngày','Nóng từ đầu năm','Cùng thứ từ đầu năm','Chu kỳ TB 10 lần gần nhất','Lô ngày này năm xưa (±1 ngày)','Cùng tháng các năm trước','Nóng trong quý này','Nóng trong tuần này','Cùng đài, toàn bộ lịch sử','Đề sau đề (lô hôm sau)','Cặp lô theo đài (52 tuần)','Cặp lộn gan lâu','Cặp lộn nóng 30 kỳ','Lô đang rơi liên tiếp','Xiên 2 nóng 30 kỳ'];
-let LABK='',LABR=null,LABBUSY=false;
+const LABB=LABN.length;
+/* ===== Thuật toán học máy (Tự học 6.0): học cuốn chiếu, chỉ dùng dữ liệu trước ngày đoán ===== */
+const MLN=['AI: Hồi quy logistic','AI: FTRL (tự loại tín hiệu yếu)','AI: Bayes ngây thơ','AI: Cây tăng cường (GBDT)','AI: Rừng ngẫu nhiên','AI: Mạng nơ-ron','AI: RankSVM (học xếp hạng)','AI: Hedge (thưởng phạt các cách)','AI: Láng giềng gần nhất (kNN)','AI: Markov bậc 6','AI: Cây ngữ cảnh (CTW)','AI: Hawkes (tự kích thích)','AI: Phân rã ma trận lô → lô','AI: Fourier (dò chu kỳ ẩn)','AI: Mạng hồi tiếp (ESN)'];
+function mlEngine(F){
+  let sd=20170101;const rnd=()=>{sd=(sd+0x6D2B79F5)|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const sig=v=>1/(1+Math.exp(-Math.max(-30,Math.min(30,v)))),B0=Math.log(.238/.762),NF=F+1;
+  // đặc trưng của ngày đang xét: 100 lô × NF
+  const X=new Float64Array(100*NF),BN=new Uint8Array(100*F),TH=[-1.5,-.9,-.4,0,.4,.9,1.5];
+  const lw=new Float64Array(NF),lg=new Float64Array(NF).fill(1);lw[F]=B0;
+  const fz=new Float64Array(NF),fn=new Float64Array(NF);
+  const fw=k=>k===F?(-(fz[k]-B0*0)/((1+Math.sqrt(fn[k]))/.05)):(Math.abs(fz[k])<=8?0:-(fz[k]-Math.sign(fz[k])*8)/((1+Math.sqrt(fn[k]))/.05+1));
+  const n1=new Float64Array(F*8).fill(24),n0=new Float64Array(F*8).fill(76);
+  const H=12,W1=Float64Array.from({length:H*NF},()=>(rnd()-.5)*.3),W2=new Float64Array(H+1),hh=new Float64Array(100*H);W2[H]=B0;for(let h=0;h<H;h++)W2[h]=(rnd()-.5)*.1;
+  const rw=new Float64Array(F),hw=new Float64Array(F);let rt=0;
+  // bộ nhớ cho cây
+  const CAP=1200,RB=new Uint8Array(CAP*100*F),RY=new Uint8Array(CAP*100);let rn=0,gb=null,rf=null;
+  // thô (không cần đặc trưng)
+  const mk1=new Float64Array(64),mk=new Float64Array(64),CD=7,ct=Array.from({length:100},()=>({a:new Float64Array(1<<CD+1),b:new Float64Array(1<<CD+1),e:new Float64Array(1<<CD+1),w:new Float64Array(1<<CD+1)}));
+  const hx=[.5,.8,.95],he=new Float64Array(300),hk=new Float64Array(4),hg=new Float64Array(4).fill(1);hk[3]=B0;
+  const K=8,U=Float64Array.from({length:100*K},()=>(rnd()-.5)*.1),V=Float64Array.from({length:100*K},()=>(rnd()-.5)*.1);
+  const FW=364,FQ=182,fr=new Float64Array(100*FQ),fi=new Float64Array(100*FQ),cs=new Float64Array(FW),sn=new Float64Array(FW);for(let k=0;k<FW;k++){cs[k]=Math.cos(2*Math.PI*k/FW);sn[k]=Math.sin(2*Math.PI*k/FW)}
+  const R=48,Wi=Float64Array.from({length:R*100},()=>(rnd()-.5)*.8),Wr=Float64Array.from({length:R*R},()=>rnd()<.15?(rnd()-.5)*1.4:0),es=new Float64Array(R),Wo=new Float64Array(100*(R+1));
+  const bits=new Int32Array(N*4);for(let i=0;i<N;i++)for(let x=0;x<100;x++)if(AP[i*100+x])bits[i*4+(x>>5)]|=1<<(x&31);
+  const pc=v=>{v-=v>>>1&0x55555555;v=(v&0x33333333)+(v>>>2&0x33333333);return Math.imul(v+(v>>>4)&0x0F0F0F0F,0x01010101)>>>24};
+  const ctx6=(i,x)=>{let c=0;for(let k=1;k<=6;k++)c=c<<1|(i-k>=0?AP[(i-k)*100+x]:0);return c};
+  const lse=(a,b)=>{const m=Math.max(a,b);return m+Math.log(Math.exp(a-m)+Math.exp(b-m))};
+  // cây: chia theo tầng trên 8 ngăn
+  function tree(idx,g,h,dep,feat,minH,lam){
+    const nn=1<<dep,node=new Uint8Array(idx.length),sf=new Int16Array(nn).fill(-1),st=new Uint8Array(nn),leaf=new Float64Array(nn);
+    for(let d=0;d<dep;d++){const c=1<<d,G=new Float64Array(c*F*8),HH=new Float64Array(c*F*8);
+      for(let r=0;r<idx.length;r++){const q=idx[r]*F,o=node[r]*F*8,gg=g[r],hq=h[r];for(const f of feat){const p=o+f*8+RB[q+f];G[p]+=gg;HH[p]+=hq}}
+      for(let a=0;a<c;a++){let best=1e-9;for(const f of feat){let tg=0,th=0;const o=(a*F+f)*8;for(let b=0;b<8;b++){tg+=G[o+b];th+=HH[o+b]}let l=0,lh=0;for(let b=0;b<7;b++){l+=G[o+b];lh+=HH[o+b];if(lh<minH||th-lh<minH)continue;const q=l*l/(lh+lam)+(tg-l)**2/(th-lh+lam)-tg*tg/(th+lam);if(q>best){best=q;sf[c+a]=f;st[c+a]=b}}}}
+      for(let r=0;r<idx.length;r++){const a=node[r],f=sf[c+a];node[r]=a*2+(f>=0&&RB[idx[r]*F+f]>st[c+a]?1:0)}}
+    const lg=new Float64Array(nn),lh=new Float64Array(nn);for(let r=0;r<idx.length;r++){lg[node[r]]+=g[r];lh[node[r]]+=h[r]}
+    for(let a=0;a<nn;a++)leaf[a]=lg[a]/(lh[a]+lam);return{sf,st,leaf,dep,node};
+  }
+  const walk=(t,A,o)=>{let a=0;for(let d=0;d<t.dep;d++){const c=1<<d,f=t.sf[c+a];a=a*2+(f>=0&&A[o+f]>t.st[c+a]?1:0)}return t.leaf[a]};
+  function fit(){
+    const T=Math.min(rn,CAP)*100,M=Math.min(T,40000),all=[...Array(F).keys()];
+    {const idx=Int32Array.from({length:M},()=>rnd()*T|0),s=new Float64Array(M).fill(B0),g=new Float64Array(M),h=new Float64Array(M);gb=[];
+     for(let t=0;t<30;t++){for(let r=0;r<M;r++){const p=sig(s[r]);g[r]=RY[idx[r]]-p;h[r]=p*(1-p)}const tr=tree(idx,g,h,3,all,60,20);for(let a=0;a<8;a++)tr.leaf[a]*=.1;for(let r=0;r<M;r++)s[r]+=tr.leaf[tr.node[r]];delete tr.node;gb.push(tr)}}
+    {rf=[];const m=Math.min(T,15000);for(let t=0;t<40;t++){const idx=Int32Array.from({length:m},()=>rnd()*T|0),g=Float64Array.from(idx,r=>RY[r]-.238),h=new Float64Array(m).fill(1),ft=all.slice().sort(()=>rnd()-.5).slice(0,7);const tr=tree(idx,g,h,5,ft,100,50);delete tr.node;rf.push(tr)}}
+  }
+  function predict(i,Z){
+    for(let x=0;x<100;x++){for(let f=0;f<F;f++){const v=Math.max(-4,Math.min(4,Z[f][x]));X[x*NF+f]=v;let b=0;while(b<7&&v>TH[b])b++;BN[x*F+f]=b}X[x*NF+F]=1}
+    const O=MLN.map(()=>new Float64Array(100)),fv=new Float64Array(NF);for(let k=0;k<NF;k++)fv[k]=fw(k);
+    let hs=0;for(const v of hw)hs=Math.max(hs,v);const he_=Float64Array.from(hw,v=>Math.exp(v-hs));
+    for(let x=0;x<100;x++){const o=x*NF;let a=0,b=0,c=0,r=0,q=0;
+      for(let k=0;k<NF;k++){a+=lw[k]*X[o+k];b+=fv[k]*X[o+k]}
+      for(let f=0;f<F;f++){const p=f*8+BN[x*F+f];c+=Math.log(n1[p]/n0[p]);r+=rw[f]*X[o+f];q+=he_[f]*X[o+f]}
+      O[0][x]=a;O[1][x]=b;O[2][x]=c;O[6][x]=r;O[7][x]=q;
+      let g=0;if(gb)for(const t of gb)g+=walk(t,BN,x*F);O[3][x]=g;g=0;if(rf)for(const t of rf)g+=walk(t,BN,x*F);O[4][x]=g;
+      let m=W2[H];for(let h=0;h<H;h++){let s=0;for(let k=0;k<NF;k++)s+=W1[h*NF+k]*X[o+k];s=Math.tanh(s);hh[x*H+h]=s;m+=W2[h]*s}O[5][x]=m}
+    // kNN: ngày trước giống 2 kỳ gần nhất, xem hôm sau về gì
+    {const sc=[];for(let k=2;k<i;k++){let s=0;for(let w=0;w<4;w++)s+=2*pc(bits[(i-1)*4+w]&bits[(k-1)*4+w])+pc(bits[(i-2)*4+w]&bits[(k-2)*4+w]);sc.push(s*1e5+k)}
+     const q=Float64Array.from(sc).sort();for(let n=1;n<=60&&n<=q.length;n++){const k=q[q.length-n]%1e5;for(let x=0;x<100;x++)O[8][x]+=AP[k*100+x]}}
+    for(let x=0;x<100;x++){O[9][x]=(mk1[ctx6(i,x)]+50*.238)/(mk[ctx6(i,x)]+50);
+      {const T=ct[x];let p=0,n=1;const nd=[1];for(let d=1;d<=CD;d++){n=n*2+(i-d>=0?AP[(i-d)*100+x]:0);nd.push(n)}
+       for(let d=CD;d>=0;d--){const u=nd[d],kt=(T.b[u]+.24)/(T.a[u]+T.b[u]+1);if(d===CD)p=kt;else{const r=1/(1+Math.exp(Math.max(-30,Math.min(30,T.w[u]))));p=(1-r)*kt+r*p}}O[10][x]=p}
+      let s=hk[3];for(let k=0;k<3;k++)s+=hk[k]*he[k*100+x];O[11][x]=s}
+    if(i>0){const u=new Float64Array(K),l=D[i-1].lo;for(const y of l)for(let k=0;k<K;k++)u[k]+=U[y*K+k]/l.length;for(let x=0;x<100;x++){let s=0;for(let k=0;k<K;k++)s+=u[k]*V[x*K+k];O[12][x]=s}}
+    // Fourier: 3 nhịp mạnh nhất của từng lô trong 364 kỳ, kéo dài thêm một kỳ
+    for(let x=0;x<100;x++){let t=[[0,0],[0,0],[0,0]];for(let f=2;f<FQ;f++){const p=fr[x*FQ+f]**2+fi[x*FQ+f]**2;if(p>t[2][0]){t[2]=[p,f];t.sort((a,b)=>b[0]-a[0])}}let s=0;for(const[p,f]of t){const a=f*(i%FW)%FW;s+=fr[x*FQ+f]*cs[a]+fi[x*FQ+f]*sn[a]}O[13][x]=s}
+    for(let x=0;x<100;x++){let s=Wo[x*(R+1)+R];for(let k=0;k<R;k++)s+=Wo[x*(R+1)+k]*es[k];O[14][x]=s}
+    return O;
+  }
+  function learn(i,O,hits,base){
+    const y=x=>AP[i*100+x];
+    for(let k=0;k<NF;k++){let g=0,g2=0;const wk=fw(k);for(let x=0;x<100;x++){g+=(sig(O[0][x])-y(x))*X[x*NF+k];g2+=(sig(O[1][x])-y(x))*X[x*NF+k]}
+      g=g/100+(k<F?lw[k]*1e-3:0);lg[k]+=g*g*100;lw[k]-=.05*g/Math.sqrt(lg[k])*1;
+      g2/=10;const s=(Math.sqrt(fn[k]+g2*g2)-Math.sqrt(fn[k]))/.05;fz[k]+=g2-s*wk;fn[k]+=g2*g2}
+    for(let q=0;q<F*8;q++){n1[q]*=.9995;n0[q]*=.9995}for(let x=0;x<100;x++)for(let f=0;f<F;f++)(y(x)?n1:n0)[f*8+BN[x*F+f]]++;
+    {const gW=new Float64Array(H+1),g1=new Float64Array(H*NF);for(let x=0;x<100;x++){const e=(sig(O[5][x])-y(x))/100;gW[H]+=e;for(let h=0;h<H;h++){const v=hh[x*H+h];gW[h]+=e*v;const d=e*W2[h]*(1-v*v);for(let k=0;k<NF;k++)g1[h*NF+k]+=d*X[x*NF+k]}}
+     for(let h=0;h<=H;h++)W2[h]-=.03*(gW[h]+(h<H?1e-3*W2[h]:0));for(let q=0;q<g1.length;q++)W1[q]-=.03*(g1[q]+1e-3*W1[q])}
+    {rt++;const P=[],Q=[];for(let x=0;x<100;x++)(y(x)?P:Q).push(x);const lr=.02/Math.sqrt(1+rt/200);for(let f=0;f<F;f++)rw[f]*=1-lr*.01;for(let t=0;t<200;t++){const a=P[rnd()*P.length|0],b=Q[rnd()*Q.length|0];if(O[6][a]-O[6][b]<1)for(let f=0;f<F;f++)rw[f]+=lr/20*(X[a*NF+f]-X[b*NF+f])}}
+    for(let f=0;f<F;f++)hw[f]=hw[f]*.998+.05*(hits[f]-base);
+    {const r=rn%CAP;RB.set(BN,r*100*F);for(let x=0;x<100;x++)RY[r*100+x]=y(x);rn++;if(rn>=300&&(rn-300)%200===0)fit()}
+  }
+  function raw(i){
+    for(let x=0;x<100;x++){const v=AP[i*100+x],c=ctx6(i,x);mk[c]++;mk1[c]+=v;
+      {const T=ct[x],nd=[1];let n=1;for(let d=1;d<=CD;d++){n=n*2+(i-d>=0?AP[(i-d)*100+x]:0);nd.push(n)}let pw=0;
+       for(let d=CD;d>=0;d--){const u=nd[d],kt=((v?T.b[u]+.24:T.a[u]+.76))/(T.a[u]+T.b[u]+1);if(d===CD)pw=kt;else{const r=1/(1+Math.exp(Math.max(-30,Math.min(30,T.w[u])))),nx=(1-r)*kt+r*pw;T.w[u]+=Math.log(kt/pw);pw=nx}if(v)T.b[u]++;else T.a[u]++}}}
+    {const g=new Float64Array(4);for(let x=0;x<100;x++){let s=hk[3];for(let k=0;k<3;k++)s+=hk[k]*he[k*100+x];const e=(sig(s)-AP[i*100+x])/100;for(let k=0;k<3;k++)g[k]+=e*he[k*100+x];g[3]+=e}
+     for(let k=0;k<4;k++){hg[k]+=g[k]*g[k]*100;hk[k]-=.05*g[k]/Math.sqrt(hg[k])}
+     for(let k=0;k<3;k++)for(let x=0;x<100;x++)he[k*100+x]=he[k*100+x]*hx[k]+(AP[i*100+x]-.238)}
+    if(i>0){const l=D[i-1].lo,u=new Float64Array(K),gu=new Float64Array(K);for(const q of l)for(let k=0;k<K;k++)u[k]+=U[q*K+k]/l.length;
+      for(let x=0;x<100;x++){let s=0;for(let k=0;k<K;k++)s+=u[k]*V[x*K+k];const e=AP[i*100+x]-.238-s;for(let k=0;k<K;k++){gu[k]+=e*V[x*K+k];V[x*K+k]+=.02*(e*u[k]-.002*V[x*K+k])}}
+      for(const q of l)for(let k=0;k<K;k++)U[q*K+k]+=.02*(gu[k]/l.length-.002*U[q*K+k])}
+    for(let x=0;x<100;x++){const dv=AP[i*100+x]-(i>=FW?AP[(i-FW)*100+x]:0);if(dv)for(let f=2;f<FQ;f++){const a=f*(i%FW)%FW;fr[x*FQ+f]+=dv*cs[a];fi[x*FQ+f]+=dv*sn[a]}}
+    {let nn=1;for(let k=0;k<R;k++)nn+=es[k]*es[k];for(let x=0;x<100;x++){let s=Wo[x*(R+1)+R];for(let k=0;k<R;k++)s+=Wo[x*(R+1)+k]*es[k];const e=.02*(AP[i*100+x]-.238-s)/nn*3;for(let k=0;k<R;k++)Wo[x*(R+1)+k]+=e*es[k];Wo[x*(R+1)+R]+=e}
+     const ne=new Float64Array(R);for(let k=0;k<R;k++){let s=0;for(let q=0;q<R;q++)s+=Wr[k*R+q]*es[q];for(const q of D[i].lo)s+=Wi[k*100+q]*.6;ne[k]=.4*es[k]+.6*Math.tanh(s)}es.set(ne)}
+  }
+  return{predict,learn,raw};
+}
+LABN.push(...MLN);
+let LABJ='',LABK='',LABR=null,LABBUSY=false;
 const yrOf=D=>D.map(r=>r.d.slice(0,4));
 function labEngine(){
   const last=new Int32Array(100).fill(-1),hit=new Float64Array(61),tot=new Float64Array(61),trans=new Float64Array(10000),ew=new Float64Array(100);
@@ -687,13 +782,13 @@ function labWeights(dd,TW){
   const t=w.reduce((p,q)=>p+q,0);return t>0?w.map(v=>v/t):LABN.map(()=>1/LABN.length);
 }
 function labRun(done,prog){
-  const NE=LABN.length,TW=400,EV=Math.min(4000,N-TW-800),s0=N-EV-TW,eng=labEngine();
-  for(let i=0;i<s0;i++)eng.advance(i);
+  const NE=LABN.length,TW=400,EV=Math.min(4000,N-TW-800),s0=N-EV-TW,eng=labEngine(),ml=mlEngine(LABB);
+  for(let i=0;i<s0;i++){eng.advance(i);ml.raw(i)}
   const dd=[],dm=[],exps=[];let i=s0;
   function chunk(){
-    const end=Math.min(N,i+150);
+    const end=Math.min(N,i+40);
     for(;i<end;i++){
-      const E=eng.experts(i),Z=labZ(E);let a=0;for(let x=0;x<100;x++)a+=AP[i*100+x];
+      const E=eng.experts(i),Z0=labZ(E),M=ml.predict(i,Z0);E.push(...M);const Z=Z0.concat(labZ(M));let a=0;for(let x=0;x<100;x++)a+=AP[i*100+x];
       const hm=E.map(e=>{let q=0;for(const x of labTop(e,10))q+=AP[i*100+x];return q});
       if(i-s0>=TW){
         const w=labWeights(dd,TW),c=new Float64Array(100);
@@ -701,7 +796,7 @@ function labRun(done,prog){
         let h1=0;for(const x of labTop(c,10))h1+=AP[i*100+x];
         dm.push(h1-a/10);exps.push(a/10);
       }
-      dd.push(hm.map(v=>v-a/10));eng.advance(i);
+      dd.push(hm.map(v=>v-a/10));ml.learn(i,M,hm,a/10);ml.raw(i);eng.advance(i);
     }
     if(prog)prog(Math.round((i-s0)/(N-s0)*100));
     if(i<N){setTimeout(chunk,0);return}
@@ -711,7 +806,7 @@ function labRun(done,prog){
     const ev=dd.slice(TW),P=4,L=Math.floor(ev.length/P),off=ev.length-P*L;
     const rows=LABN.map((n,m)=>{const d=ev.map(r=>r[m]),s=labStat(d);
       const pz=[...Array(P).keys()].map(p=>labStat(d.slice(off+p*L,off+(p+1)*L)).z);return{n,m,edge:s.m,z:s.z,pz}});
-    const E=eng.experts(N),Z=labZ(E),w=labWeights(dd,TW),c=new Float64Array(100);
+    const E=eng.experts(N),Z0=labZ(E),M=ml.predict(N,Z0),Z=Z0.concat(labZ(M)),w=labWeights(dd,TW),c=new Float64Array(100);
     for(let m=0;m<NE;m++)for(let x=0;x<100;x++)c[x]+=w[m]*Z[m][x];
     return{rows,meta:labStat(dm),rnd:exps.reduce((p,q)=>p+q,0)/exps.length,n:ev.length,nm:dm.length,w,top:labTop(c,10),P,L};
   }
@@ -768,10 +863,14 @@ function renderLab(){
 <div class="chips" style="margin:8px 0">${top.map(x=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default">${pad(x)}</span>`).join('')}</div>
 <p class="note">Nói thật: hỗn hợp này hơn chọn bừa khoảng ${meta.m.toFixed(2).replace('.',',')} số mỗi ngày${meta.z>=BON?'':' và chưa qua ngưỡng kiểm định'}. Nếu lô tính theo mức phổ biến 23 nghìn đồng đổi 80 nghìn đồng mỗi lần về, mỗi số cần về trung bình khoảng 0,29 lần/ngày mới hòa vốn, trong khi chọn bừa đã được khoảng 0,27. Phần chênh nhỏ ở trên chưa đủ bù khoảng cách đó.</p>`;
   };
-  if(!(LABR&&LABK===key)){try{const c=JSON.parse(ls.get('xsmb_lab')||'null');if(c&&c.key===key&&c.v===5){LABR=c.R;LABK=key}}catch(e){}}
+  if(!(LABR&&LABK===key)){try{const c=JSON.parse(ls.get('xsmb_lab')||'null');if(c&&c.key===key&&c.v===6){LABR=c.R;LABK=key}}catch(e){}}
   if(LABR&&LABK===key){show(LABR);try{renderThSum()}catch(e){}try{renderBL()}catch(e){}return}
-  if(LABBUSY)return;LABBUSY=true;box.innerHTML='<p class="note" id="labProg">Đang chạy thử '+LABN.length+' cách trên khoảng 4.400 ngày…</p>';
-  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:5,R}))}catch(e){}show(R);try{renderThSum()}catch(e){}try{renderBL()}catch(e){}},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
+  if(LABBUSY)return;
+  // kết quả tính sẵn mỗi tối trên máy chủ; chỉ tự tính khi máy này có dữ liệu khác
+  if(LABJ!==key){LABJ=key;box.innerHTML='<p class="note">Đang tải kết quả tự học…</p>';
+    fetch('tu-hoc.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.key===key&&c.v===6){LABR=c.R;LABK=key;try{ls.set('xsmb_lab',JSON.stringify(c))}catch(e){}}}).catch(()=>{}).then(()=>renderLab());return}
+  LABBUSY=true;box.innerHTML='<p class="note" id="labProg">Máy này có dữ liệu mới hơn kho nên phải tự tính '+LABN.length+' cách, mất vài phút…</p>';
+  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:6,R}))}catch(e){}show(R);try{renderThSum()}catch(e){}try{renderBL()}catch(e){}},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
 }
 
 /* ===== Sổ theo dõi ===== */
@@ -863,8 +962,9 @@ function renderThSum(){
   const rz=renderRnd(),nx=fmt(addDays(D[N-1].d,1));
   const dan=LABR&&LABK===N+':'+D[N-1].d?LABR.top.map(x=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default">${pad(x)}</span>`).join(''):'<span class="lbl">Đang tính…</span>';
   box.innerHTML=`<h3 style="margin-top:0">Dàn bộ tự học cho ${nx}</h3><div class="chips" style="margin:8px 0 12px">${dan}</div>
-<div class="row" style="gap:24px"><div><div class="big">${(h/r30.length).toFixed(2)}/10</div><div class="lbl">app, 30 kỳ gần nhất</div></div><div><div class="big">${(e/r30.length).toFixed(2)}/10</div><div class="lbl">chọn bừa</div></div></div>
-${mayNote(r30.map(r=>r.h-r.exp),'30 kỳ gần nhất, app')}
+<div class="row" style="gap:24px"><div><div class="big">${(h/r30.length).toFixed(2)}/10</div><div class="lbl">tab Dự đoán, 30 kỳ gần nhất</div></div><div><div class="big">${(e/r30.length).toFixed(2)}/10</div><div class="lbl">chọn bừa</div></div></div>
+${LABR&&LABK===N+':'+D[N-1].d?`<p class="note" style="margin:8px 0 0">Bộ tự học 6.0 (${LABN.length} cách, 15 thuật toán AI): chạy thử ${vn(LABR.nm)} kỳ trúng <b>${(LABR.rnd+LABR.meta.m).toFixed(2).replace('.',',')}/10</b>, chọn bừa ${LABR.rnd.toFixed(2).replace('.',',')}/10.</p>`:''}
+${mayNote(r30.map(r=>r.h-r.exp),'30 kỳ gần nhất, tab Dự đoán')}
 <p class="note" style="margin:10px 0 0">🎲 Độ ngẫu nhiên: ${rz.bad.length?`<b>có ${rz.bad.length} chỗ lệch bất thường</b> (${rz.bad.map(r=>r.t+', '+r.lab).join('; ')}).${(()=>{const b=rz.bad.find(r=>r.t==='Lô 00–99'&&r.w>=365);if(!b)return'';const i0=Math.max(0,N-b.w),c=new Float64Array(100);for(let i=i0;i<N;i++)for(const x of D[i].lo)c[x]++;return' Lô về nhiều nhất trong phạm vi lệch: '+rank(c).slice(0,10).map(pad).join(' ')+'. Cần theo dõi xem chỗ lệch có kéo dài không.'})()}`:`${rz.n} phép kiểm tra đều bình thường, chưa thấy lô hay đầu đuôi nào về lệch thật.`}</p>`;
 }
 
@@ -967,7 +1067,7 @@ function renderBL(){
   const ds=deScores(wn),deT=rank(ds).slice(0,3),p1=x=>(x*100).toFixed(1).replace('.',',')+'%';
   const chip=(x,hl)=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default;${hl?'border-color:var(--gold);border-width:2.5px':''}">${pad(x)}</span>`;
   const mai=`<div class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">Ngày mai ${fmt(nx)} · ${WD[wn]} · ${DAI[wn]}</h3>
-<p class="lbl" style="margin:8px 0 4px">Dàn Tự học (28 cách)</p><div class="chips">${thT?thT.map(x=>chip(x,both.includes(x))).join(''):'<span class="lbl">Đang tính, mở lại sau vài giây…</span>'}</div>
+<p class="lbl" style="margin:8px 0 4px">Dàn Tự học (${LABN.length} cách)</p><div class="chips">${thT?thT.map(x=>chip(x,both.includes(x))).join(''):'<span class="lbl">Đang tính, mở lại sau vài giây…</span>'}</div>
 <p class="lbl" style="margin:10px 0 4px">Dàn Dự đoán, khả năng về ngày mai</p><div class="note" style="margin:0">${apT.map(x=>`<b${both.includes(x)?' style="color:var(--red)"':''}>${pad(x)}</b> ${p1(sc[x])}`).join(' · ')}</div>
 <ul class="note" style="padding-left:18px;margin:10px 0 0">
 <li>Trùng ở cả hai dàn (viền vàng / chữ đỏ): <b>${both.map(pad).join(' ')||'không có'}</b>.</li>
