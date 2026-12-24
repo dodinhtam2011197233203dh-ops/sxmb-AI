@@ -36,9 +36,9 @@ let h=0;for(const c of next)h=(h*131+c.charCodeAt(0))>>>0;const rnd=()=>(h=(h*16
 const pool=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
 // kết quả Tự học tính sẵn cho app, để điện thoại không phải tự tính (khoảng 1–2 phút trên máy chủ)
 const js=path.join(root,'docs/tu-hoc.json'),key=N+':'+D[N-1].d;let old=null;try{old=JSON.parse(fs.readFileSync(js,'utf8'))}catch(e){}
-if(csv===null&&old&&old.key===key&&old.v===7){console.log('tu-hoc.json đã đúng',key);process.exit(0)}
+if(csv===null&&old&&old.key===key&&old.v===8){console.log('tu-hoc.json đã đúng',key);process.exit(0)}
 __run(R=>{
-  fs.writeFileSync(js,JSON.stringify({key,v:7,R}));console.log('Đã ghi tu-hoc.json',key);if(csv===null)return;
+  fs.writeFileSync(js,JSON.stringify({key,v:8,R}));console.log('Đã ghi tu-hoc.json',key);if(csv===null)return;
   const line=[next,R.top.map(pad).join(' '),pool.slice(0,10).sort((x,y)=>x-y).map(pad).join(' '),D[N-1].d,new Date().toISOString(),APP].join(',');
   if(!csv.endsWith('\n'))csv+='\n';fs.writeFileSync(out,csv+line+'\n');console.log('Đã ghi',line);
 });
