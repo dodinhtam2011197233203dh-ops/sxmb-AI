@@ -11,7 +11,8 @@ const N=D.length,AP=new Uint8Array(N*100);D.forEach((r,i)=>r.lo.forEach(x=>AP[i*
 const CUM=new Int32Array((N+1)*100);for(let i=0;i<N;i++)for(let x=0;x<100;x++)CUM[(i+1)*100+x]=CUM[i*100+x]+AP[i*100+x];
 const a=html.indexOf('/* ===== Phòng thí nghiệm'),b=html.indexOf('function cycOf(',a); // chỉ lấy phần tính toán, không lấy phần giao diện
 if(a<0||b<0)throw new Error('Không tìm thấy phần Phòng thí nghiệm trong index.html');
-const seg=html.slice(a,b);
+const t0=html.indexOf('/* T5:'),t1=html.indexOf('/* T5 hết */');if(t0<0||t1<t0)throw new Error('Không tìm thấy phần điểm chung 5 lô nóng trong index.html');
+const seg=html.slice(t0,t1)+html.slice(a,b);
 const $=()=>null,ls={get:()=>null,set(){}},fmt=d=>d,pad=x=>String(x).padStart(2,'0'),esc=String,vn=String;
 // dùng Function thay cho eval: biến không phải tra cứu động nên chạy nhanh hơn nhiều
 const __run=new Function('D','N','AP','CUM','addDays','toDate','$','ls','fmt','pad','esc','vn',seg+';return labRun;')(D,N,AP,CUM,addDays,toDate,$,ls,fmt,pad,esc,vn);
@@ -35,9 +36,9 @@ let h=0;for(const c of next)h=(h*131+c.charCodeAt(0))>>>0;const rnd=()=>(h=(h*16
 const pool=[...Array(100).keys()];for(let i=99;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
 // kết quả Tự học tính sẵn cho app, để điện thoại không phải tự tính (khoảng 1–2 phút trên máy chủ)
 const js=path.join(root,'docs/tu-hoc.json'),key=N+':'+D[N-1].d;let old=null;try{old=JSON.parse(fs.readFileSync(js,'utf8'))}catch(e){}
-if(csv===null&&old&&old.key===key&&old.v===6){console.log('tu-hoc.json đã đúng',key);process.exit(0)}
+if(csv===null&&old&&old.key===key&&old.v===7){console.log('tu-hoc.json đã đúng',key);process.exit(0)}
 __run(R=>{
-  fs.writeFileSync(js,JSON.stringify({key,v:6,R}));console.log('Đã ghi tu-hoc.json',key);if(csv===null)return;
+  fs.writeFileSync(js,JSON.stringify({key,v:7,R}));console.log('Đã ghi tu-hoc.json',key);if(csv===null)return;
   const line=[next,R.top.map(pad).join(' '),pool.slice(0,10).sort((x,y)=>x-y).map(pad).join(' '),D[N-1].d,new Date().toISOString(),APP].join(',');
   if(!csv.endsWith('\n'))csv+='\n';fs.writeFileSync(out,csv+line+'\n');console.log('Đã ghi',line);
 });
