@@ -231,6 +231,7 @@ td.n{font-weight:800;font-size:17px}
 <p class="lbl" style="margin:14px 0 6px">Bấm vào từng mục để xem chi tiết</p>
 <details class="dt"><summary>Bình luận hôm nay và ngày mai (tự phân tích)</summary><div class="dtb"><div id="blOut"></div></div></details>
 <details class="dt" id="t5Box"><summary>Điểm chung của 5 lô nóng nhất 30 kỳ</summary><div class="dtb"><div id="t5Out"></div></div></details>
+<details class="dt" id="dlBox"><summary>Đề lặp lại trong 1 tháng</summary><div class="dtb"><div id="dlOut"></div></div></details>
 <details class="dt"><summary>Trọng số và độ trúng 30 kỳ</summary><div class="dtb">
 <p class="note">Sau mỗi kỳ, app so dàn 10 số đã dự đoán với kết quả thật, chấm điểm từng cách tính, rồi tăng trọng số cho cách vừa trúng nhiều hơn và giảm cho cách trúng ít hơn. Kỳ mới được thêm vào là app học lại ngay.</p>
 <div class="two">
@@ -606,6 +607,25 @@ function renderResult(){
   $('#prevD').disabled=st.ri<=0;$('#nextD').disabled=st.ri>=N-1;
 }
 
+function renderDL(){
+  if(!$('#dlBox').open||N<100)return;
+  const de=i=>D[i].lo[0],W=30,pc=v=>(v*100).toFixed(1).replace('.',',')+'%',dm=i=>fmt(D[i].d).slice(0,5);
+  const g={};for(let i=N-W;i<N;i++)(g[de(i)]=g[de(i)]||[]).push(i);
+  const rep=Object.entries(g).filter(([,v])=>v.length>1).sort((a,b)=>b[1][b[1].length-1]-a[1][a[1].length-1]),ks=Object.keys(g).map(Number).sort((a,b)=>a-b);
+  const s0=Math.max(60,D.findIndex(r=>r.d>='20170101')),n=N-s0;
+  const tb=[7,15,30,60].map(w=>{let h=0,e=0;for(let i=s0;i<N;i++){const S=new Set();for(let k=i-w;k<i;k++)S.add(de(k));e+=S.size/100;if(S.has(de(i)))h++}return{w,h:h/n,e:e/n}});
+  const M={};for(let i=s0;i<N;i++)(M[D[i].d.slice(0,6)]=M[D[i].d.slice(0,6)]||[]).push(de(i));
+  let mm=0,mr=0,x=0,ex=0;for(const q of Object.values(M)){if(q.length<25)continue;mm++;const u=new Set(q).size;if(u<q.length)mr++;x+=q.length-u;ex+=q.length-100*(1-Math.pow(.99,q.length))}
+  let a1=0,b1=0,a2=0,b2=0;for(let i=s0;i<N;i++){const S=new Set();for(let k=i-W;k<i;k++)S.add(de(k));b1+=S.size;b2+=100-S.size;if(S.has(de(i)))a1++;else a2++}
+  const p2=v=>(v*100).toFixed(2).replace('.',',')+'%';
+  $('#dlOut').innerHTML=`<h3 style="margin-top:0">30 kỳ gần nhất</h3><p class="note">Từ ${fmt(D[N-W].d)} đến ${fmt(D[N-1].d)}. Đỏ là đề đã lặp.</p>
+<div class="chips">${Array.from({length:W},(_,k)=>N-W+k).map(i=>`<span class="chip" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;line-height:1.1;${g[de(i)].length>1?'background:var(--red);color:#fff;border-color:var(--red)':''}">${pad(de(i))}<small style="font-size:10px;font-weight:500;opacity:.8">${dm(i)}</small></span>`).join('')}</div>
+<p style="margin:10px 0 0">${rep.length?`Đã lặp: ${rep.map(([k,v])=>`<b>${pad(+k)}</b> (${v.map(dm).join(', ')})`).join(' · ')}.`:'Chưa có đề nào lặp trong 30 kỳ này.'}</p>
+<h3>Kỳ tới lặp lại đề cũ không?</h3><p class="note">Tính ${vn(n)} kỳ từ 01/01/2017. “May rủi” là mức có được khi đề ra hoàn toàn ngẫu nhiên.</p>
+<div class="scroll"><table><thead><tr><th>Trùng một đề trong</th><th>Thực tế</th><th>May rủi</th></tr></thead><tbody>${tb.map(o=>`<tr><td>${o.w} kỳ trước</td><td><b>${pc(o.h)}</b></td><td>${pc(o.e)}</td></tr>`).join('')}</tbody></table></div>
+<ul style="margin:10px 0 0;padding-left:18px"><li>${mr}/${mm} tháng có đề lặp. May rủi cũng khoảng 99% số tháng.</li><li>Trung bình ${(x/mm).toFixed(1).replace('.',',')} lần lặp mỗi tháng, may rủi ${(ex/mm).toFixed(1).replace('.',',')}.</li><li>Khả năng ra kỳ sau của một số đã về trong 30 kỳ: <b>${p2(a1/b1)}</b>. Của một số chưa về: <b>${p2(a2/b2)}</b>.</li></ul>
+<p class="note" style="margin-top:8px">Kỳ tới có ${ks.length} số thuộc nhóm “đã về trong 30 kỳ”: ${ks.map(pad).join(' ')}.</p>`;
+}
 function renderT5(){
   if(!$('#t5Box').open||!N)return;
   const t=t5Get(N),T=t.top,W=Math.min(30,N),n1=(v,k=1)=>v.toFixed(k).replace('.',','),dy=x=>CUM[N*100+x]-CUM[(N-W)*100+x];
@@ -662,6 +682,7 @@ function renderLearn(){
   try{renderThSum()}catch(e){}
   try{renderTra()}catch(e){}
   try{renderT5()}catch(e){}
+  try{renderDL()}catch(e){}
   try{renderBL()}catch(e){}
   try{renderLab()}catch(e){const b=$("#labOut");if(b)b.textContent="Không chạy được phòng thí nghiệm: "+e.message}
 }
@@ -1051,6 +1072,7 @@ function renderMp(){
   $('#mpOut').innerHTML=`<p style="margin:0 0 8px">Theo lý thuyết: <b class="big">${f(ev)}</b> <span class="lbl">trên tổng tiền cược</span></p>`+tbl(['Cách đánh','Giả lập, cược đều','Giả lập, nuôi','Kết quả thật, cược đều'],nm.map((x,i)=>`<tr><td>${x}</td><td>${f(sim[i][0])}</td><td>${f(sim[i][1])}</td><td>${f(real[i][0])}</td></tr>`))+`<p class="note" style="margin:10px 0 0">Có 100 số mà trúng chỉ ăn ${an} lần, nên cách chọn số nào cũng có cùng mức trung bình này. Ít kỳ thì con số nhảy mạnh do may rủi, càng nhiều kỳ càng sát lý thuyết. Kết quả thật chỉ có ${vn(N)} kỳ nên lệch khoảng ${Math.round(an*Math.sqrt(.0099/N)*200)} điểm % vẫn là bình thường. Nuôi: tăng cược 5% sau mỗi kỳ trượt, tối đa gấp 20.</p>`;
 }
 $('#t5Box').ontoggle=()=>renderT5();
+$('#dlBox').ontoggle=()=>renderDL();
 $('#mpBox').ontoggle=e=>{if(e.target.open&&N&&!$('#mpOut').innerHTML)renderMp()};
 $('#mpGo').onclick=()=>{if(N)renderMp()};
 
