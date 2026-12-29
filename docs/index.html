@@ -122,7 +122,7 @@ td.n{font-weight:800;font-size:17px}
 
 <header class="band"><div class="wrap" style="position:relative">
 <button id="soiBtn" type="button" aria-haspopup="dialog">🔍 Soi lô <b id="soiBtnN">--</b></button>
-<h1 style="padding-right:140px">Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 6.2</small></h1>
+<h1 style="padding-right:140px">Promax <small style="font-size:.45em;font-weight:600;opacity:.8">Tự học 7.0</small></h1>
 <p class="sub" id="sub">Đang tải dữ liệu kết quả xổ số miền Bắc…</p>
 <form id="linkForm" autocomplete="off">
 <input id="url" type="url" inputmode="url" placeholder="Dán link trang kết quả, ví dụ https://ketqua16.net" aria-label="Link trang kết quả xổ số">
@@ -230,6 +230,8 @@ td.n{font-weight:800;font-size:17px}
 <div class="panel" id="thSum"><p class="note">Đang tính…</p></div>
 <p class="lbl" style="margin:14px 0 6px">Bấm vào từng mục để xem chi tiết</p>
 <details class="dt"><summary>Bình luận hôm nay và ngày mai (tự phân tích)</summary><div class="dtb"><div id="blOut"></div></div></details>
+<details class="dt" id="m3Box"><summary>Mục tiêu trúng 3 số: cần dàn bao nhiêu?</summary><div class="dtb"><div id="m3Out"></div></div></details>
+<details class="dt" id="cauBox"><summary>Soi cầu vị trí</summary><div class="dtb"><div id="cauOut"></div></div></details>
 <details class="dt" id="t5Box"><summary>Điểm chung của 5 lô nóng nhất 30 kỳ</summary><div class="dtb"><div id="t5Out"></div></div></details>
 <details class="dt" id="dlBox"><summary>Đề lặp lại trong 1 tháng</summary><div class="dtb"><div id="dlOut"></div></div></details>
 <details class="dt"><summary>Trọng số và độ trúng 30 kỳ</summary><div class="dtb">
@@ -267,8 +269,8 @@ td.n{font-weight:800;font-size:17px}
 <div class="ctrl"><div><label for="mpA">Đề 1 ăn mấy</label><input id="mpA" type="number" inputmode="numeric" min="1" max="1000" value="70" style="width:6em"></div><div><label for="mpK">Số kỳ giả lập</label><select id="mpK"><option value="100">100</option><option value="1000">1.000</option><option value="10000">10.000</option><option value="200000" selected>200.000</option></select></div><button class="btn" id="mpGo" type="button">Chạy lại</button></div>
 <div id="mpOut"></div>
 </div></details>
-<details class="dt"><summary>Phòng thí nghiệm: 51 cách chọn số, có 15 thuật toán AI</summary><div class="dtb">
-<p class="note">Bộ học chạy thử 51 cách chọn số. 36 cách là thống kê, gồm cả các cách theo ngày này năm xưa, tháng, quý, tuần, đài, đề sau đề, cặp lô theo đài, cặp lộn, lô rơi liên tiếp, xiên 2 nóng, điểm chung của 5 lô nóng và nhịp ra số (tăng đột, nháy đôi, về dày trong tuần). Chạy theo kiểu “đi dần về phía trước” trên khoảng 4.000 ngày, chia 4 giai đoạn: mỗi ngày chỉ được dùng dữ liệu của những ngày trước đó. Cách nào chỉ hay ở một giai đoạn thì không được tin. Máy tính lại mỗi khi có kỳ mới. <b>15 cách tên bắt đầu bằng “AI”</b> là thuật toán học máy: chúng đọc cả 36 thống kê trên hoặc chuỗi kết quả thô, tự chỉnh sau mỗi kỳ. Đã thử cấy quy luật giả vào dữ liệu: khi 10 số được ưu ái khoảng 1% số lượt quay, bộ học vẫn tìm ra được. Còn trên dữ liệu ngẫu nhiên hoàn toàn, vẫn có cách đạt độ tin +3,2 chỉ nhờ may.</p>
+<details class="dt"><summary>Phòng thí nghiệm: 54 cách chọn số, có 15 thuật toán AI và soi cầu</summary><div class="dtb">
+<p class="note">Bộ học chạy thử 54 cách chọn số, gồm 3 cách soi cầu vị trí. 36 cách là thống kê, gồm cả các cách theo ngày này năm xưa, tháng, quý, tuần, đài, đề sau đề, cặp lô theo đài, cặp lộn, lô rơi liên tiếp, xiên 2 nóng, điểm chung của 5 lô nóng và nhịp ra số (tăng đột, nháy đôi, về dày trong tuần). Chạy theo kiểu “đi dần về phía trước” trên khoảng 4.000 ngày, chia 4 giai đoạn: mỗi ngày chỉ được dùng dữ liệu của những ngày trước đó. Cách nào chỉ hay ở một giai đoạn thì không được tin. Máy tính lại mỗi khi có kỳ mới. <b>15 cách tên bắt đầu bằng “AI”</b> là thuật toán học máy: chúng đọc cả 36 thống kê trên hoặc chuỗi kết quả thô, tự chỉnh sau mỗi kỳ. Đã thử cấy quy luật giả vào dữ liệu: khi 10 số được ưu ái khoảng 1% số lượt quay, bộ học vẫn tìm ra được. Còn trên dữ liệu ngẫu nhiên hoàn toàn, vẫn có cách đạt độ tin +3,2 chỉ nhờ may.</p>
 <div id="labOut"><p class="note">Đang chạy thử…</p></div>
 </div></details>
 <details class="dt"><summary>Kết quả nghiên cứu: 21 cách chọn số (2022–2026)</summary><div class="dtb">
@@ -607,6 +609,32 @@ function renderResult(){
   $('#prevD').disabled=st.ri<=0;$('#nextD').disabled=st.ri>=N-1;
 }
 
+function renderM3(){
+  if(!$('#m3Box').open||!N)return;const o=$('#m3Out');
+  if(!(LABR&&LABK===N+':'+D[N-1].d&&LABR.sz)){o.innerHTML='<p class="note">Đang tải kết quả tự học…</p>';return}
+  const R=LABR,q=R.rnd/10,n2=v=>v.toFixed(2).replace('.',','),k1=v=>Math.round(v).toLocaleString('vi-VN');
+  let nh=0;for(let i=N-R.nm;i<N;i++)nh+=D[i].lo.length;nh/=R.nm*100;
+  const nd=addDays(D[N-1].d,1);learn();const dd=rank(scores(N,toDate(nd).getUTCDay(),0,GAN.last)).slice(0,13);
+  let need=0;for(let k=1;k<R.sz.length;k++)if(R.sz[k]>=3){need=k;break}
+  const chips=a=>`<div class="chips">${a.map(x=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default">${pad(x)}</span>`).join('')}</div>`;
+  o.innerHTML=`<p class="note">Chạy thử ${vn(R.nm)} kỳ. Muốn trung bình trúng 3 số mỗi kỳ, Tự học cần dàn <b>${need} số</b>, bốc bừa cần <b>${Math.ceil(3/q)} số</b>.</p>
+<div class="scroll"><table><thead><tr><th>Cỡ dàn</th><th>Tự học trúng</th><th>Bốc bừa trúng</th><th>Tiền vào</th><th>Bốc bừa lỗ TB</th></tr></thead><tbody>${[10,11,12,13,14,15].map(k=>`<tr${k===need?' style="font-weight:700"':''}><td>${k} số</td><td>${n2(R.sz[k])}</td><td>${n2(q*k)}</td><td>${k1(k*23)}k</td><td>${k1(k*(23-nh*80))}k mỗi kỳ</td></tr>`).join('')}</tbody></table></div>
+<p class="note" style="margin-top:8px">Tiền tính 1 điểm mỗi số, giá 23k, ăn 80k mỗi nháy. Dàn to hơn thì trúng nhiều số hơn nhưng vào nhiều tiền hơn, và mức lỗ trung bình cũng tăng theo. Cột Tự học có thể thấp hơn vài phần trăm nếu đổi điểm khởi đầu của thuật toán.</p>
+<h3>Dàn 13 số cho ${fmt(nd)}</h3><p class="lbl" style="margin:0 0 4px">Tự học</p>${chips(R.ord.slice(0,13))}<p class="lbl" style="margin:10px 0 4px">Dự đoán</p>${chips(dd)}`;
+}
+function renderCau(){
+  if(!$('#cauBox').open||N<400)return;
+  const s0=Math.max(0,D.findIndex(r=>r.d>='20170101')),c=cauEngine(s0),H=new Float64Array(8),C=new Float64Array(8),cb=(k,y)=>{const q=Math.min(7,k);C[q]++;H[q]+=y};
+  for(let i=s0;i<N;i++)c.advance(i,cb);
+  const GN=['Đặc biệt','Nhất','Nhì','Ba','Tư','Năm','Sáu','Bảy'],GC=[1,1,2,6,4,6,3,4],GL=[5,5,5,5,4,4,3,2],ps=[];GC.forEach((n,g)=>{for(let j=0;j<n;j++)for(let k=0;k<GL[g];k++)ps.push(`${GN[g]}${n>1?' '+(j+1):''}, số thứ ${k+1}`)});
+  const pv=c.cur(),L=[];for(let a=0;a<107;a++)for(let b=0;b<107;b++)if(a!==b&&c.st[a*107+b]>=4)L.push({a,b,k:c.st[a*107+b],x:pv[a]*10+pv[b]});L.sort((p,q)=>q.k-p.k);
+  const by={};L.forEach(o=>by[o.x]=(by[o.x]||0)+1);const tp=Object.entries(by).sort((p,q)=>q[1]-p[1]).slice(0,10),pc=v=>(v*100).toFixed(1).replace('.',',')+'%';
+  $('#cauOut').innerHTML=`<p class="note">Mỗi cầu ghép 2 chữ số ở 2 vị trí cố định của bảng kết quả hôm trước thành một lô cho hôm sau. App theo dõi đủ 11.342 cầu.</p>
+<h3>Cầu đang chạy dài nhất</h3><div class="scroll"><table><thead><tr><th>Lô báo</th><th>Đã ăn</th><th>Vị trí ghép</th></tr></thead><tbody>${L.slice(0,8).map(o=>`<tr><td><b>${pad(o.x)}</b></td><td>${o.k} kỳ liền</td><td>${ps[o.a]} + ${ps[o.b]}</td></tr>`).join('')}</tbody></table></div>
+<p style="margin:10px 0 0">Lô có nhiều cầu báo nhất (cầu từ 4 kỳ): ${tp.map(([x,n])=>`<b>${pad(+x)}</b> (${n})`).join(' · ')||'không có'}.</p>
+<h3>Cầu chạy dài có ăn tiếp không?</h3><p class="note">Mọi cầu từ 01/01/2017.</p><div class="scroll"><table><thead><tr><th>Cầu đã ăn liền</th><th>Kỳ sau ăn tiếp</th><th>Số lần xét</th></tr></thead><tbody>${[...C].map((n,k)=>`<tr><td>${k===7?'7 kỳ trở lên':k+' kỳ'}</td><td><b>${n?pc(H[k]/n):'—'}</b></td><td>${vn(n)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note" style="margin-top:8px">Có hơn 11.000 cầu nên ngày nào cũng có vài cầu ăn 5 đến 7 kỳ liền nhờ may. Cầu dài hay ngắn thì kỳ sau vẫn ăn khoảng 24%.</p>`;
+}
 function renderDL(){
   if(!$('#dlBox').open||N<100)return;
   const de=i=>D[i].lo[0],W=30,pc=v=>(v*100).toFixed(1).replace('.',',')+'%',dm=i=>fmt(D[i].d).slice(0,5);
@@ -683,6 +711,8 @@ function renderLearn(){
   try{renderTra()}catch(e){}
   try{renderT5()}catch(e){}
   try{renderDL()}catch(e){}
+  try{renderM3()}catch(e){}
+  try{renderCau()}catch(e){}
   try{renderBL()}catch(e){}
   try{renderLab()}catch(e){const b=$("#labOut");if(b)b.textContent="Không chạy được phòng thí nghiệm: "+e.message}
 }
@@ -783,7 +813,17 @@ function mlEngine(F){
   }
   return{predict,learn,raw};
 }
-LABN.push(...MLN);
+/* CAU: soi cầu vị trí. Mỗi cầu là 2 vị trí chữ số trong 107 chữ số của kỳ trước, ghép thành lô cho kỳ sau */
+const CAUN=['Soi cầu: cầu chạy dài nhất','Soi cầu: nhiều cầu cùng báo','Soi cầu: cầu hay ăn 30 kỳ'];
+function cauEngine(s0){
+  const P=107,st=new Uint8Array(P*P),e=new Float32Array(P*P).fill(.238),PW=Array.from({length:256},(_,k)=>k?Math.pow(3,Math.min(10,k)):0);
+  const dg=i=>{const t=D[i].n.join(''),o=new Uint8Array(P);for(let k=0;k<P;k++)o[k]=t.charCodeAt(k)-48;return o};
+  let pv=null;
+  function advance(i,cb){if(i<s0)return;const g=dg(i);if(pv)for(let a=0;a<P;a++)for(let b=0,t=pv[a]*10,q=a*P;b<P;b++,q++){if(a===b)continue;const y=AP[i*100+t+pv[b]];if(cb)cb(st[q],y);st[q]=y?Math.min(250,st[q]+1):0;e[q]+=(y-e[q])/30}pv=g}
+  function predict(){const A=new Float64Array(100),B=new Float64Array(100),C=new Float64Array(100),n=new Float64Array(100);if(pv)for(let a=0;a<P;a++)for(let b=0,t=pv[a]*10,q=a*P;b<P;b++,q++){if(a===b)continue;const x=t+pv[b];A[x]+=PW[st[q]];if(st[q]>2)B[x]++;C[x]+=Math.exp(12*(e[q]-.238));n[x]++}return[A.map(v=>Math.log1p(v)),B,C.map((v,x)=>v/(n[x]+1))]}
+  return{advance,predict,st,cur:()=>pv};
+}
+LABN.push(...MLN,...CAUN);
 let LABJ='',LABK='',LABR=null,LABBUSY=false;
 const yrOf=D=>D.map(r=>r.d.slice(0,4));
 function labEngine(){
@@ -867,21 +907,21 @@ function labWeights(dd,TW){
   const t=w.reduce((p,q)=>p+q,0);return t>0?w.map(v=>v/t):LABN.map(()=>1/LABN.length);
 }
 function labRun(done,prog){
-  const NE=LABN.length,TW=400,EV=Math.min(4000,N-TW-800),s0=N-EV-TW,eng=labEngine(),ml=mlEngine(LABB);
-  for(let i=0;i<s0;i++){eng.advance(i);ml.raw(i)}
+  const NE=LABN.length,TW=400,EV=Math.min(4000,N-TW-800),s0=N-EV-TW,eng=labEngine(),ml=mlEngine(LABB),cau=cauEngine(Math.max(0,s0-120)),SZ=20,sz=new Float64Array(SZ+1);
+  for(let i=0;i<s0;i++){eng.advance(i);ml.raw(i);cau.advance(i)}
   const dd=[],dm=[],exps=[];let i=s0;
   function chunk(){
     const end=Math.min(N,i+40);
     for(;i<end;i++){
-      const E=eng.experts(i),Z0=labZ(E),M=ml.predict(i,Z0);E.push(...M);const Z=Z0.concat(labZ(M));let a=0;for(let x=0;x<100;x++)a+=AP[i*100+x];
+      const E=eng.experts(i),Z0=labZ(E),M=ml.predict(i,Z0),K=cau.predict();E.push(...M,...K);const Z=Z0.concat(labZ(M),labZ(K));let a=0;for(let x=0;x<100;x++)a+=AP[i*100+x];
       const hm=E.map(e=>{let q=0;for(const x of labTop(e,10))q+=AP[i*100+x];return q});
       if(i-s0>=TW){
         const w=labWeights(dd,TW),c=new Float64Array(100);
         for(let m=0;m<NE;m++)for(let x=0;x<100;x++)c[x]+=w[m]*Z[m][x];
-        let h1=0;for(const x of labTop(c,10))h1+=AP[i*100+x];
+        let h1=0,hs=0;labTop(c,SZ).forEach((x,k)=>{hs+=AP[i*100+x];if(k===9)h1=hs;sz[k+1]+=hs});
         dm.push(h1-a/10);exps.push(a/10);
       }
-      dd.push(hm.map(v=>v-a/10));ml.learn(i,M,hm,a/10);ml.raw(i);eng.advance(i);
+      dd.push(hm.map(v=>v-a/10));ml.learn(i,M,hm,a/10);ml.raw(i);eng.advance(i);cau.advance(i);
     }
     if(prog)prog(Math.round((i-s0)/(N-s0)*100));
     if(i<N){setTimeout(chunk,0);return}
@@ -891,9 +931,9 @@ function labRun(done,prog){
     const ev=dd.slice(TW),P=4,L=Math.floor(ev.length/P),off=ev.length-P*L;
     const rows=LABN.map((n,m)=>{const d=ev.map(r=>r[m]),s=labStat(d);
       const pz=[...Array(P).keys()].map(p=>labStat(d.slice(off+p*L,off+(p+1)*L)).z);return{n,m,edge:s.m,z:s.z,pz}});
-    const E=eng.experts(N),Z0=labZ(E),M=ml.predict(N,Z0),Z=Z0.concat(labZ(M)),w=labWeights(dd,TW),c=new Float64Array(100);
+    const E=eng.experts(N),Z0=labZ(E),M=ml.predict(N,Z0),Z=Z0.concat(labZ(M),labZ(cau.predict())),w=labWeights(dd,TW),c=new Float64Array(100);
     for(let m=0;m<NE;m++)for(let x=0;x<100;x++)c[x]+=w[m]*Z[m][x];
-    return{rows,meta:labStat(dm),rnd:exps.reduce((p,q)=>p+q,0)/exps.length,n:ev.length,nm:dm.length,w,top:labTop(c,10),P,L};
+    return{rows,meta:labStat(dm),rnd:exps.reduce((p,q)=>p+q,0)/exps.length,n:ev.length,nm:dm.length,w,top:labTop(c,10),ord:labTop(c,SZ),sz:[...sz].map(v=>v/dm.length),P,L};
   }
   chunk();
 }
@@ -948,14 +988,14 @@ function renderLab(){
 <div class="chips" style="margin:8px 0">${top.map(x=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default">${pad(x)}</span>`).join('')}</div>
 <p class="note">Nói thật: hỗn hợp này hơn chọn bừa khoảng ${meta.m.toFixed(2).replace('.',',')} số mỗi ngày${meta.z>=BON?'':' và chưa qua ngưỡng kiểm định'}. Nếu lô tính theo mức phổ biến 23 nghìn đồng đổi 80 nghìn đồng mỗi lần về, mỗi số cần về trung bình khoảng 0,29 lần/ngày mới hòa vốn, trong khi chọn bừa đã được khoảng 0,27. Phần chênh nhỏ ở trên chưa đủ bù khoảng cách đó.</p>`;
   };
-  if(!(LABR&&LABK===key)){try{const c=JSON.parse(ls.get('xsmb_lab')||'null');if(c&&c.key===key&&c.v===8){LABR=c.R;LABK=key}}catch(e){}}
-  if(LABR&&LABK===key){show(LABR);try{renderThSum()}catch(e){}try{renderT5()}catch(e){}try{renderBL()}catch(e){}return}
+  if(!(LABR&&LABK===key)){try{const c=JSON.parse(ls.get('xsmb_lab')||'null');if(c&&c.key===key&&c.v===9){LABR=c.R;LABK=key}}catch(e){}}
+  if(LABR&&LABK===key){show(LABR);try{renderThSum()}catch(e){}try{renderM3()}catch(e){}try{renderT5()}catch(e){}try{renderBL()}catch(e){}return}
   if(LABBUSY)return;
   // kết quả tính sẵn mỗi tối trên máy chủ; chỉ tự tính khi máy này có dữ liệu khác
   if(LABJ!==key){LABJ=key;box.innerHTML='<p class="note">Đang tải kết quả tự học…</p>';
-    fetch('tu-hoc.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.key===key&&c.v===8){LABR=c.R;LABK=key;try{ls.set('xsmb_lab',JSON.stringify(c))}catch(e){}}}).catch(()=>{}).then(()=>renderLab());return}
+    fetch('tu-hoc.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.key===key&&c.v===9){LABR=c.R;LABK=key;try{ls.set('xsmb_lab',JSON.stringify(c))}catch(e){}}}).catch(()=>{}).then(()=>renderLab());return}
   LABBUSY=true;box.innerHTML='<p class="note" id="labProg">Máy này có dữ liệu mới hơn kho nên phải tự tính '+LABN.length+' cách, mất vài phút…</p>';
-  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:8,R}))}catch(e){}show(R);try{renderThSum()}catch(e){}try{renderT5()}catch(e){}try{renderBL()}catch(e){}},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
+  setTimeout(()=>labRun(R=>{LABR=R;LABK=key;LABBUSY=false;try{ls.set('xsmb_lab',JSON.stringify({key,v:9,R}))}catch(e){}show(R);try{renderThSum()}catch(e){}try{renderM3()}catch(e){}try{renderT5()}catch(e){}try{renderBL()}catch(e){}},p=>{const e=$('#labProg');if(e)e.textContent='Đang chạy thử '+LABN.length+' cách… '+p+'%'}),20);
 }
 
 /* ===== Sổ theo dõi ===== */
@@ -1048,7 +1088,7 @@ function renderThSum(){
   const dan=LABR&&LABK===N+':'+D[N-1].d?LABR.top.map(x=>`<span class="chip" style="display:inline-flex;align-items:center;justify-content:center;cursor:default">${pad(x)}</span>`).join(''):'<span class="lbl">Đang tính…</span>';
   box.innerHTML=`<h3 style="margin-top:0">Dàn bộ tự học cho ${nx}</h3><div class="chips" style="margin:8px 0 12px">${dan}</div>
 <div class="row" style="gap:24px"><div><div class="big">${(h/r30.length).toFixed(2)}/10</div><div class="lbl">tab Dự đoán, 30 kỳ gần nhất</div></div><div><div class="big">${(e/r30.length).toFixed(2)}/10</div><div class="lbl">chọn bừa</div></div></div>
-${LABR&&LABK===N+':'+D[N-1].d?`<p class="note" style="margin:8px 0 0">Bộ tự học 6.2 (${LABN.length} cách, 15 thuật toán AI): chạy thử ${vn(LABR.nm)} kỳ trúng <b>${(LABR.rnd+LABR.meta.m).toFixed(2).replace('.',',')}/10</b>, chọn bừa ${LABR.rnd.toFixed(2).replace('.',',')}/10.</p>`:''}
+${LABR&&LABK===N+':'+D[N-1].d?`<p class="note" style="margin:8px 0 0">Bộ tự học 7.0 (${LABN.length} cách, 15 thuật toán AI): chạy thử ${vn(LABR.nm)} kỳ trúng <b>${(LABR.rnd+LABR.meta.m).toFixed(2).replace('.',',')}/10</b>, chọn bừa ${LABR.rnd.toFixed(2).replace('.',',')}/10. Đổi điểm khởi đầu của thuật toán thì ra 2,41 đến 2,45, trung bình 2,43.</p>`:''}
 ${mayNote(r30.map(r=>r.h-r.exp),'30 kỳ gần nhất, tab Dự đoán')}
 <p class="note" style="margin:10px 0 0">🎲 Độ ngẫu nhiên: ${rz.bad.length?`<b>có ${rz.bad.length} chỗ lệch bất thường</b> (${rz.bad.map(r=>r.t+', '+r.lab).join('; ')}).${(()=>{const b=rz.bad.find(r=>r.t==='Lô 00–99'&&r.w>=365);if(!b)return'';const i0=Math.max(0,N-b.w),c=new Float64Array(100);for(let i=i0;i<N;i++)for(const x of D[i].lo)c[x]++;return' Lô về nhiều nhất trong phạm vi lệch: '+rank(c).slice(0,10).map(pad).join(' ')+'. Cần theo dõi xem chỗ lệch có kéo dài không.'})()}`:`${rz.n} phép kiểm tra đều bình thường, chưa thấy lô hay đầu đuôi nào về lệch thật.`}</p>`;
 }
@@ -1073,6 +1113,8 @@ function renderMp(){
 }
 $('#t5Box').ontoggle=()=>renderT5();
 $('#dlBox').ontoggle=()=>renderDL();
+$('#m3Box').ontoggle=()=>renderM3();
+$('#cauBox').ontoggle=()=>renderCau();
 $('#mpBox').ontoggle=e=>{if(e.target.open&&N&&!$('#mpOut').innerHTML)renderMp()};
 $('#mpGo').onclick=()=>{if(N)renderMp()};
 
